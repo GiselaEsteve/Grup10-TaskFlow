@@ -125,6 +125,7 @@ Els identificadors de prova següents permeten relacionar la planificació amb l
 | Protecció de contrasenyes | #7 | Pendent. |
 | Registre d'inicis de sessió fallits | #17 | Pendent. |
 | Registre dels canvis d'estat | #17 | Pendent. |
+| Registre de les eliminacions de documents (RS02) | #17 (vinculació a confirmar) | Pendent. |
 | Criptografia aplicada a una dada de negoci | #19, #21, #22 | Pendent. |
 | Reproducció de la versió final en Linux | #28 | Pendent. |
 
@@ -150,6 +151,21 @@ No es considerarà que un control és efectiu fins que existeixi una prova execu
 - Incorporació dels resultats reals de les proves.
 
 La planificació de les proves no constitueix una evidència de la seva execució.
+
+### 9.1. Riscos pendents de revisió
+
+Els identificadors RP són propostes de seguiment documental i no substitueixen les amenaces STRIDE originals. No són vulnerabilitats confirmades ni riscos acceptats.
+
+| ID | Risc o dependència | Seguiment previst |
+|---|---|---|
+| RP01 | Aïllament efectiu entre bases no verificat. | TF-04: verificar permisos SQL i separació d'accessos. |
+| RP02 | Integritat referencial del gestor del projecte pendent de revisar. | TF-05: contrastar el model amb l'AA1.1. |
+| RP03 | Validació de transicions i permisos pendent d'implementar. | Backend i TDD 1: verificar operacions autoritzades i rebutjades. |
+| RP04 | Contracte API pendent d'acordar. | Backend, frontend i TDD: acordar entrades, respostes i errors. |
+| RP05 | Comportament davant una fallada del registre intern no definit. | Bases de dades i backend: acordar i verificar el tractament de les fallades d'auditoria. |
+| RP06 | Control criptogràfic de negoci pendent de seleccionar. | Issue #19 i TDD 2 (#22). |
+| RP07 | Correspondència del model SQL amb l'AA1.1 pendent de validar, inclosa la descripció de les tasques. | TF-05: revisar sense modificar el model fins que hi hagi acord. |
+| RP08 | DFD adaptats a R07 pendents de versionar. | TF-05: actualitzar només els diagrames i fluxos afectats. |
 
 ## 10. Documents de referència
 

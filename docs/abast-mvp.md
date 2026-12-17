@@ -142,7 +142,21 @@ No es permetran transicions que no estiguin previstes en el flux original.
 
 ### Acció complementària de l'administrador
 
-Per complir l'exigència de l'AA1.2 de demostrar una acció pròpia de cadascun dels tres perfils, també es verificarà una operació autoritzada de gestió de comptes o perfils.
+Per complir l'exigència de l'AA1.2 de demostrar una acció pròpia de cadascun dels tres perfils, es proposa verificar la desactivació autoritzada d'un compte fictici, aprofitant el camp `actiu` del model existent. Aquesta concreció resta subjecta a la validació de l'equip.
+
+**Actor:** Administrador.
+
+**Flux previst:**
+
+1. Iniciar sessió amb un compte administrador actiu.
+2. Consultar els comptes autoritzats.
+3. Desactivar un compte fictici de prova diferent del compte administrador i dels comptes necessaris per als recorreguts principals.
+4. Comprovar que el canvi queda desat i que el compte desactivat no pot iniciar una sessió nova.
+5. Tancar sessió.
+
+**Resultat esperat:** només el perfil autoritzat pot executar l'operació; un perfil no autoritzat és rebutjat sense modificar les dades. Cal acordar amb el backend el tractament de les sessions ja obertes dels comptes desactivats.
+
+**Requisits:** R01, R05, R06 i R07.
 
 Aquesta comprovació complementa els casos d'ús originals sense substituir-los ni modificar-ne els identificadors.
 
@@ -186,6 +200,7 @@ Es registraran, com a mínim:
 
 - Inicis de sessió fallits.
 - Canvis d'estat de les tasques.
+- Eliminacions de documents, d’acord amb RS02.
 
 Cada esdeveniment inclourà la data i l'hora, l'acció, el resultat i l'identificador de la petició, així com els identificadors de l'actor i del recurs quan siguin aplicables.
 
@@ -247,6 +262,22 @@ El MVP es considerarà verificat quan:
 - [ ] El control criptogràfic disposi de proves.
 - [ ] Els dos cicles TDD estiguin acreditats.
 - [ ] La versió final sigui reproduïble en una altra màquina Linux.
+
+### 11.1. Criteris d'acceptació previstos per requisit
+
+Els criteris següents complementen la validació global. Cal contrastar-los amb les issues corresponents i concretar les respostes HTTP quan s'acordi el contracte de l'API.
+
+| Requisit | Criteri d'acceptació |
+|---|---|
+| R01 | Els tres perfils ficticis actius poden iniciar i tancar sessió localment. Les credencials incorrectes i els comptes inactius no permeten iniciar sessió. L'acció administrativa acordada només és accessible al perfil autoritzat. |
+| R02 | El gestor crea un projecte, incorpora membres i crea tasques amb descripció, responsable i termini. El membre assignat i el gestor autoritzat poden executar les transicions previstes; les altres es rebutgen sense alterar l'estat. |
+| R03 | Les consultes només retornen recursos autoritzats. Els comentaris queden associats a la tasca amb autor i data. |
+| R04 | Els fitxers vàlids es poden carregar i descarregar amb permís; el servidor valida format, mida i quantitat, assigna un nom intern i rebutja els fitxers no vàlids. Les descàrregues i eliminacions no autoritzades es rebutgen. |
+| R05 | Els tres perfils poden executar els recorreguts previstos des de React, inclosos comentaris i documents, exclusivament mitjançant l'API. |
+| R06 | L'API aplica validació i autorització per identitat, perfil i recurs; les entrades o operacions no vàlides es rebutgen segons el contracte acordat i sense canvis de negoci indeguts. |
+| R07 | Les dades de negoci persisteixen a `taskflow_app`, els esdeveniments previstos a `taskflow_audit` i els fitxers al volum local. Es verifica que el compte SQL de l'aplicació no pot llegir la base interna i que els registres contenen els camps obligatoris sense secrets ni cossos de peticions. |
+
+Aquests criteris són resultats esperats, no proves executades. La correspondència amb el model SQL, inclosa la descripció de les tasques, es revisarà a TF-05.
 
 ## 12. Estat de verificació
 
