@@ -1,0 +1,30 @@
+# Frontend
+node_modules/
+dist/
+coverage/
+
+# Backend
+target/
+*.class
+
+# Entorn de desenvolupament
+.vscode/
+.idea/
+*.iml
+
+# Variables d'entorn i secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Registres locals
+*.log
+logs/
+
+# Fitxers temporals
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
