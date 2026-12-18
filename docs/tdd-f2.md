@@ -25,7 +25,13 @@ PATCH /api/accounts/1 sense sessió: HTTP 401; esperat 401
 Les captures originals s'han facilitat al xat; aquestes transcripcions no són logs automàtics. PR #35.
 
 ## Refactor
-Després de Green, revisió de les duplicacions: s'extreu `protectedActor(r)` per centralitzar l'ordre identitat → CSRF en les set mutacions protegides. Login continua exigint CSRF sense sessió autenticada prèvia. No es canvien les regles de rol, accés a recursos ni les consultes SQL. Pendent validar en execució.
+Després de Green, revisió de les duplicacions: s'extreu `protectedActor(r)` per centralitzar l'ordre identitat → CSRF en les set mutacions protegides. Login continua exigint CSRF sense sessió autenticada prèvia. No es canvien les regles de rol, accés a recursos ni les consultes SQL. Validat en execució a Kali amb el commit `aa38767`.
 
-## Regressió pendent
-Executar sobre la branca `features/tf-13-14-tdd-validacio` actualitzada: `python3 scripts/proves-tdd-http.py`, `python3 scripts/proves-f2.py` i `(cd backend && mvn test)`. Documentar la sortida real; no donar per superada la regressió fins a executar-la.
+## Regressió real — 18/12/2026
+Executat a Kali sobre el commit `aa38767e9a2041c7fcacb3219ee4af59a402f6f5`:
+
+- `python3 scripts/proves-tdd-http.py`: HTTP 401, esperat 401, sense error.
+- `python3 scripts/proves-f2.py`: `Proves HTTP completades`, sense excepcions.
+- `mvn -B -f backend/pom.xml test`: `Tests run: 3, Failures: 0, Errors: 0, Skipped: 0`; `BUILD SUCCESS`.
+
+Resultats observats a les captures facilitades per Gisela. La regressió s'ha superat; revisió humana pendent.
