@@ -31,7 +31,7 @@ La valoració correspon al disseny de l'AA1.1 i no representa una vulnerabilitat
 
 Els fluxos indicats corresponen als DFD originals de l'AA1.1.
 
-La correspondència amb els DFD adaptats a la separació de les bases de dades es revisarà quan es completi la issue #5.
+La correspondència amb els DFD adaptats es documenta a l’annex de R07; els fluxos originals es mantenen.
 
 ## 4. Definició de les proves defensives
 
@@ -159,13 +159,13 @@ Els identificadors RP són propostes de seguiment documental i no substitueixen 
 | ID | Risc o dependència | Seguiment previst |
 |---|---|---|
 | RP01 | Aïllament efectiu entre bases no verificat. | TF-04: verificar permisos SQL i separació d'accessos. |
-| RP02 | Integritat referencial del gestor del projecte pendent de revisar. | TF-05: contrastar el model amb l'AA1.1. |
+| RP02 | FK del gestor present a projects.manager_id; perfil i compte actiu pendents de validar. | TF-05: contrastar el model amb l'AA1.1. |
 | RP03 | Validació de transicions i permisos pendent d'implementar. | Backend i TDD 1: verificar operacions autoritzades i rebutjades. |
 | RP04 | Contracte API pendent d'acordar. | Backend, frontend i TDD: acordar entrades, respostes i errors. |
 | RP05 | Comportament davant una fallada del registre intern no definit. | Bases de dades i backend: acordar i verificar el tractament de les fallades d'auditoria. |
 | RP06 | Control criptogràfic de negoci pendent de seleccionar. | Issue #19 i TDD 2 (#22). |
-| RP07 | Correspondència del model SQL amb l'AA1.1 pendent de validar, inclosa la descripció de les tasques. | TF-05: revisar sense modificar el model fins que hi hagi acord. |
-| RP08 | DFD adaptats a R07 pendents de versionar. | TF-05: actualitzar només els diagrames i fluxos afectats. |
+| RP07 | Correspondència estàtica revisada; tasks.description existeix. Diferències funcionals i migració pendents. | TF-05: revisar sense modificar el model fins que hi hagi acord. |
+| RP08 | DFD adaptats versionats a 18e424a; revisió d’equip pendent. | TF-05: actualitzar només els diagrames i fluxos afectats. |
 
 ## 10. Documents de referència
 
@@ -173,3 +173,14 @@ Els identificadors RP són propostes de seguiment documental i no substitueixen 
 - AA1.1 — TaskFlow_DFD_N0_N1_N2.drawio.
 - AA1.2 — Desenvolupament segur de l'aplicació.
 - GitHub Issues — Grup10-TaskFlow.
+
+## 11. Traçabilitat complementària de R07
+
+| Requisits | Fluxos | Amenaça relacionada | Control previst | Prova proposada | Evidència |
+|---|---|---|---|---|---|
+| R01, R07, RS04 | F37 | AM01 (relació complementària) | LOGIN_FAILED sense secrets | P-R07-01: inici fallit i registre coherent | Pendent |
+| R02, R07, RS02 | F38, F2A15 | AM04 (relació complementària) | TASK_STATUS_CHANGED amb actor i recurs | P-R07-02: transició autoritzada i registre | Pendent |
+| R04, R07, RS02 | F39, F2B19 | AM05 (relació complementària) | FILE_DELETED i conservació del registre | P-R07-03: eliminació autoritzada i persistència | Pendent |
+| R07 | F37–F39, F2A15, F2B19 | Control transversal | Aïllament i permisos SQL | P-R07-04: connexions pròpies i creuades, inserció i denegació de lectura/modificació | Pendent |
+
+Les associacions noves són propostes de traçabilitat, no una reclassificació STRIDE. Els identificadors de prova resten pendents de coordinació amb TDD. AM06 es recolza en project_members i tasks; AM07 en files.task_id i l'autorització sobre la tasca; AM10 en accounts.role, accounts.active i les relacions de responsabilitat. Cap FK substitueix l'autorització del servidor. Els scripts integrity.sql i permissions.sql existeixen a 407467c; no s'han executat en aquesta revisió. Cal provar també fallades d'auditoria i coherència dels esdeveniments. Vegeu docs/adaptacio-r07.md per a les dependències del model.

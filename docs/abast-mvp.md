@@ -142,7 +142,7 @@ No es permetran transicions que no estiguin previstes en el flux original.
 
 ### Acció complementària de l'administrador
 
-Per complir l'exigència de l'AA1.2 de demostrar una acció pròpia de cadascun dels tres perfils, es proposa verificar la desactivació autoritzada d'un compte fictici, aprofitant el camp `actiu` del model existent. Aquesta concreció resta subjecta a la validació de l'equip.
+Per complir l'exigència de l'AA1.2 de demostrar una acció pròpia de cadascun dels tres perfils, es proposa verificar la desactivació autoritzada d'un compte fictici, aprofitant el camp `accounts.active` del model SQL de referència. Aquesta concreció resta subjecta a la validació de l'equip.
 
 **Actor:** Administrador.
 
@@ -293,3 +293,19 @@ Els resultats reals, les proves executades i les evidències s'incorporaran dura
 - AA1.1 — TaskFlow_DFD_N0_N1_N2.drawio.
 - AA1.2 — Desenvolupament segur de l'aplicació.
 - GitHub Issues — Grup10-TaskFlow.
+
+## Annex — Correspondència amb el model SQL de referència
+
+| Magatzem | Persistència física de referència |
+|---|---|
+| D1 | `taskflow_app.accounts` |
+| D2 | `taskflow_app.projects`, `taskflow_app.project_members` |
+| D3 | `taskflow_app.tasks` |
+| D4 | `taskflow_app.comments` |
+| D5 | `taskflow_app.files` |
+| D6 | Volum persistent local, fora de SQL |
+| D7 | `taskflow_audit.audit_events` |
+
+Referència versionada: `407467c`. Els identificadors SQL són `bigint`; els perfils físics són `ADMIN`, `MANAGER`, `MEMBER`. Els estats són `PENDENT`, `EN_PROCES`, `EN_REVISIO`, `COMPLETADA`. Aquestes equivalències no modifiquen el contracte HTTP. La representació dels identificadors a Java i JavaScript resta pendent de coordinació.
+
+Les transicions i els permisos funcionals dels apartats 3 i 5 es mantenen. La FK composta de `tasks` garanteix la pertinença del responsable assignat al projecte; el servidor ha de validar perfil, compte actiu i autorització. La migració, la criptografia (#19) i les proves reals resten pendents.
