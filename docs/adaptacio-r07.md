@@ -1,6 +1,6 @@
 # TF-05 — Adaptació de R07
 
-Estat: proposta documental pendent de coordinació amb bases de dades i backend. No defineix migracions, endpoints ni un esquema SQL definitiu.
+Estat: adaptació documental al model versionat 407467c, per indicació de l’usuària. Pendent de revisió de l’equip i verificació efectiva. No defineix migracions ni endpoints.
 
 ## Separació de la persistència
 
@@ -25,3 +25,27 @@ El resultat registrat ha de correspondre al resultat real de l'operació. Cal ac
 - Revisar la traçabilitat de TF-03 després de la seva integració, conservant els identificadors originals.
 
 Resultats i evidències: pendents d'implementació i execució real. Coordinació: TF-04, TF-05, #17 i chat de TDD. No s'ha modificat `docs/decisions.md`.
+
+## Correspondència física
+
+| Magatzem | Persistència física de referència |
+|---|---|
+| D1 | `taskflow_app.accounts` |
+| D2 | `taskflow_app.projects`, `taskflow_app.project_members` |
+| D3 | `taskflow_app.tasks` |
+| D4 | `taskflow_app.comments` |
+| D5 | `taskflow_app.files` |
+| D6 | Volum persistent local, fora de SQL |
+| D7 | `taskflow_audit.audit_events` |
+
+Referència versionada: `407467c`. Els identificadors SQL són `bigint`; els perfils físics són `ADMIN`, `MANAGER`, `MEMBER`. Els estats són `PENDENT`, `EN_PROCES`, `EN_REVISIO`, `COMPLETADA`. Aquestes equivalències no modifiquen el contracte HTTP. La representació dels identificadors a Java i JavaScript resta pendent de coordinació.
+
+## Contracte intern de persistència (no HTTP)
+
+`audit_events`: `id` i `occurred_at` generats per PostgreSQL; `request_id` UUID obligatori; `actor_id` i `resource_id` bigint positius o nuls. F37 correspon a `LOGIN_FAILED`, F38/F2A15 a `TASK_STATUS_CHANGED` i F39/F2B19 a `FILE_DELETED`. El resultat admet `SUCCESS`, `FAILURE`, `DENIED`; cal validar-ne la coherència al servidor. Un inici fallit pot no tenir actor conegut. Els identificadors són referències lògiques sense FK entre bases. L'esquema no conté els estats anterior i posterior; si calen per acreditar RS02, cal acordar-ne la representació abans de canviar el model.
+
+El rol `taskflow_audit_user` només té INSERT sobre els camps autoritzats, sense SELECT, UPDATE ni DELETE; no s'ha d'utilitzar INSERT RETURNING. El rol `taskflow_app_user` té SELECT, INSERT i UPDATE sobre les sis taules i DELETE sobre files. Cal verificar el mínim privilegi i les connexions reals. No es pressuposa atomicitat entre negoci, auditoria i volum.
+
+## Diferències i dependències
+
+Es pren la nomenclatura nova com a referència documental, sense donar per aprovats tots els canvis funcionals: unicitat del títol, cascada de membres, límits de longitud i migració del model anterior requereixen coordinació. `integrity_tag` és obligatori però no acredita cap algoritme ni control criptogràfic (#19). No executar `01-init.sh` sobre el clúster existent. Les proves SQL versionades no s'han executat en aquesta revisió.
