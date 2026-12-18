@@ -1,0 +1,22 @@
+# Ús d'IA agèntica
+
+TaskFlow parteix d'un candidat de codi i documentació generat amb IA. L'equip manté la revisió, la integració i les comprovacions reals. `docs/decisions.md` ha de ser d'autoria humana.
+
+## Registre — 18/12/2026
+
+- Eina: ChatGPT amb connexió a GitHub.
+- Tasques relacionades: TF-03, TF-04, TF-05.
+- Prompt literal de l'usuària: «ya esta conectado, quiero que borres todo lo que no tenga relacion con el zip que te he pasado. porque ese es el proyecto bueno».
+- Proposta executada: prendre `TaskFlow_AA1.2_Codi(2).zip` com a referència, revisar les branques existents i substituir els esquemes SQL i els DFD obsolets. Conservar les issues, les fites, les etiquetes i l'historial.
+- Verificació: comparació del contingut recuperat de GitHub amb el ZIP; coincidència dels tres fitxers SQL, la traçabilitat, el model de dades i els dos DFD.
+- Referències: TF-03 `eb4d7ea`, TF-04 `7c07f68`, TF-05 `76f73a0`.
+- Límit: no s'han executat proves SQL, HTTP ni d'integració en aquesta operació; la revisió humana resta pendent. Les proves antigues retirades s'hauran de substituir per proves defensives compatibles amb l'esquema actual.
+
+## Registre — preparació de F1 (18/12/2026)
+
+- Eina: ChatGPT amb GitHub i entorn Linux de revisió.
+- Prompt literal: «vale haz la entrega del dia 11».
+- Proposta executada: integrar les branques existents per issues, afegir Docker Compose i una pantalla React que consulta una dada fictícia via Spring Boot i JDBC. El controlador temporal de F1 utilitza el model i dependències del ZIP i no dona accés a recursos reals.
+- Canvis: PR #31 (MVP), #34 (PostgreSQL), #32 (DFD), #33 (circuit). El registre d'evidències és `evidencies/f1-revisio-2026-12-18.md`.
+- Verificació: sintaxi Bash, XML i JSON correctes; `npm ci --offline` no completat per falta de memòria cau. No s'han executat les proves funcionals: manca Java 25, Maven, Docker i PostgreSQL en aquest entorn.
+- Límit: cal validar el circuit des de Kali amb Visual Studio Code, comprovar els permisos i guardar la captura. L'equip ha de revisar les aportacions i completar les tasques humanes; no s'han inventat resultats ni dates de lliurament anteriors.
