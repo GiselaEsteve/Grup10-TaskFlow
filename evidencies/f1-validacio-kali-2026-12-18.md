@@ -19,7 +19,7 @@ Hora mostrada a la prova: 2026-12-18T11:08:30-05:00. Les captures originals s'ha
 
 ## Seguiment de seguretat
 
-Corregir la dependència Vite en una branca separada, tornar a executar `npm audit`, verificar la build i el circuit F1. No exposar el servidor de desenvolupament a la xarxa. La correcció queda pendent d'execució i verificació; no s'ha declarat resolta.
+En la branca `features/f1-evidencies-seguretat`, Gisela ha executat `npm install --save-dev --save-exact vite@8.4.4`, `npm audit` i `npm run build`. Resultats observats a les captures: 0 vulnerabilitats detectades per npm, build correcta (15 mòduls, 564 ms) i pantalla React amb el registre fictici `membre` després de reiniciar Vite 8.4.4. S'han verificat `package.json` i `package-lock.json` en GitHub: Vite 8.4.4 fixat; commit de l'usuària `a1d3c1f`. El primer intent de commit va fallar per manca d'identitat Git; s'ha configurat la identitat local i el push ha estat correcte. Això acredita la correcció dels avisos detectats en aquest audit, no l'absència universal de vulnerabilitats. Pendent revisió i integració de la PR.
 
 ## Ús de la IA
 
