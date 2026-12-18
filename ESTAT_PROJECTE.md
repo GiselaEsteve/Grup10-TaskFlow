@@ -1,17 +1,16 @@
 # Estat actual del projecte TaskFlow – AA1.2
 
-**Actualització:** 18/12/2026.
+Actualització real: 18/12/2026. Data prevista F1: 11/12/2026. Desviació registrada: la integració s'ha preparat el 18/12/2026 a partir del ZIP de referència de l'equip.
 
-La referència oficial de codi és `TaskFlow_AA1.2_Codi(2).zip`, seleccionada per l'equip. Les versions anteriors es conserven a l'historial Git i no s'han d'utilitzar per desplegar l'aplicació.
+| Issue | Estat constatat | Referència |
+|---|---|---|
+| TF-01 | Issue tancada anteriorment; revisió remota actual feta, evidències inicials Kali no reexecutades | #1 |
+| TF-02 | main/develop, issues, fites i PR existents. Cal confirmar accés de les dues integrants, invitació al professor i identitat Git local | #2 |
+| TF-03 | MVP i traçabilitat alineats amb ZIP; revisió humana pendent | #31 |
+| TF-04 | Configuració reproduïble preparada; execució i permisos pendents de Kali | #34 |
+| TF-05 | Model i DFD editables alineats amb ZIP; revisió humana pendent | #32 |
+| TF-06 | Circuit inicial implementat; execució completa i captura pendents | #33 |
 
-- Equip: Gisela Esteve i Emma Rosendo.
-- Entorn previst: Kali Linux i Visual Studio Code.
-- `main` i `develop`: estructura inicial.
-- TF-03: documentació en revisió; PR #31.
-- TF-04: scripts SQL alineats amb el paquet de referència; comprovacions pendents.
-- TF-05: model i DFD pendents de revisar segons el paquet.
-- TF-06 i fites següents: integració i verificacions pendents.
+Equip: Gisela Esteve i Emma Rosendo. Entorn previst: Kali Linux i Visual Studio Code. Les aportacions d'IA i verificacions queden registrades a docs/us-ia.md i evidencies/f1-revisio-2026-12-18.md. No s'atribueixen proves ni aportacions individuals no acreditades.
 
-El paquet inclou un candidat de codi React, Spring Boot i PostgreSQL amb tres perfils, control d'accés, comentaris, fitxers i auditoria. La presència del codi no acredita una prova superada ni una contribució individual.
-
-Les issues, les fites, les etiquetes i l'historial de commits es mantenen. No s'ha reescrit l'historial ni creat evidències de proves fictícies. Els diagnòstics previs es poden consultar des de les revisions anteriors d'aquest mateix fitxer.
+Les funcionalitats completes del candidat s'integraran a les fites F2–F4. La release v1.0.0-aa1.2 es prepararà a F5. No s'ha modificat docs/decisions.md.
