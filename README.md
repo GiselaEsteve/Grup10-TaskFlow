@@ -4,7 +4,7 @@
 Candidat inicial basat en el ZIP de referència. R01–R07 i recorreguts complets s'integraran a les fites següents. F1 mostra una dada fictícia de PostgreSQL a React mitjançant Spring Boot. L'endpoint `/api/demo` és temporal, només retorna l'usuari fictici fix i es retirarà a F2.
 
 ## Entorn
-Kali Linux, Visual Studio Code, Git, Java 25, Maven 3.9.x, Node.js 24, npm, Docker Compose, OpenSSL, Python 3 i curl. Versions fixades al ZIP: Spring Boot 4.1.1, React 19.3.0, Vite 8.0.0, PostgreSQL 18.6. Pendents de verificar al laboratori.
+Kali Linux, Visual Studio Code, Git, Java 25, Maven 3.9.x, Node.js 24, npm, Docker Compose, OpenSSL, Python 3 i curl. Versions verificades a Kali: Spring Boot 4.1.1, React 19.3.0 (dependència fixada), Vite 8.4.4 després de corregir l'avís d'auditoria, PostgreSQL 18.6. Vegeu `evidencies/f1-validacio-kali-2026-12-18.md`.
 
 ## Preparació
 Des de la terminal integrada de Visual Studio Code, en un clon net:
