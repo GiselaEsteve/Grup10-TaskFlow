@@ -19,8 +19,8 @@ Les funcionalitats completes del candidat s'integraran a les fites F2–F4. La r
 
 | Issues | Estat | PR |
 |---|---|---|
-| TF-07, TF-08 | Autenticació i comptes comprovats per API; captures React pendents | #36 |
-| TF-09–TF-12 | Projectes, tasques, comentaris i permisos comprovats per API; captures React pendents | #37 |
-| TF-13, TF-14 | Red, Green, refactor i regressió HTTP/JUnit superats; revisió i captures React pendents | #35 |
+| TF-07, TF-08 | Autenticació i comptes comprovats per API i React; revisió pendent | #36 |
+| TF-09–TF-12 | Projectes, tasques, comentaris i permisos comprovats per API i React; revisió pendent | #37 |
+| TF-13, TF-14 | Red, Green, refactor i regressió HTTP/JUnit superats; recorreguts React verificats; revisió pendent | #35 |
 
-F1 està integrada a develop. Les PR F2 estan apilades i sincronitzades amb develop, encara en esborrany; cal verificar a Kali, revisar i fusionar per ordre. El treball F2 es pot provar des de `features/tf-13-14-tdd-validacio`. F3 i F4 continuen pendents (documents, escriptura d'auditoria, HMAC i verificació). No s'ha modificat decisions.md.
+F1 està integrada a develop. Les PR F2 estan apilades i sincronitzades amb develop, validació a Kali efectuada; revisar i fusionar per ordre. Les evidències originals F2 són a evidencies/f2-captures. El treball F2 es pot provar des de `features/tf-13-14-tdd-validacio`. F3 i F4 continuen pendents (documents, escriptura d'auditoria, HMAC i verificació). No s'ha modificat decisions.md.
