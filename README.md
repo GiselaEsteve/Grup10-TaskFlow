@@ -1,10 +1,10 @@
 # TaskFlow · AA1.2 — Fita F2
 **Equip:** Gisela Esteve i Emma Rosendo · ENTI-UB
 
-Basant-se en `TaskFlow_AA1.2_Codi(2).zip`, F2 integra autenticació local, comptes, projectes, tasques, comentaris i permisos. F3 incorporarà documents i l'escriptura del registre intern; F4 completarà el control criptogràfic i proves. La branca de validació F1 es conserva mentre les PR de F1 estan pendents d'aprovació.
+Basant-se en `TaskFlow_AA1.2_Codi(2).zip`, F2 integra autenticació local, comptes, projectes, tasques, comentaris i permisos. F3 incorporarà documents i l'escriptura del registre intern; F4 completarà el control criptogràfic i proves. F1 està integrada a develop; la validació real a Kali es conserva a `evidencies/f1-validacio-kali-2026-12-18.md`.
 
 ## Entorn
-Kali Linux, Visual Studio Code, Git, Java 25, Maven 3.9.x, Node.js 24, npm, Docker Compose, OpenSSL, Python 3 i curl. Versions seleccionades al ZIP: Spring Boot 4.1.1, React 19.3.0, Vite 8.0.0, PostgreSQL 18.6. Pendents de verificar al laboratori.
+Kali Linux, Visual Studio Code, Git, Java 25, Maven 3.9.x, Node.js 24, npm, Docker Compose, OpenSSL, Python 3 i curl. Versions del projecte: Spring Boot 4.1.1, React 19.3.0, Vite 8.4.4, PostgreSQL 18.6. Entorn verificat a F1; la funcionalitat F2 resta pendent de validació.
 
 ## Preparació
 Des de la terminal integrada de Visual Studio Code:
