@@ -168,8 +168,8 @@ L'arquitectura manté les tecnologies principals seleccionades a l'AA1.1.
 |---|---|
 | Interfície web | React |
 | Backend i API REST | Java i Spring Boot |
-| Autenticació i autorització | Spring Security |
-| Persistència | Spring Data JPA i PostgreSQL |
+| Autenticació i autorització | HttpSession, controls explícits i BCrypt |
+| Persistència | JdbcTemplate amb consultes parametritzades i PostgreSQL |
 | Fitxers | Volum persistent local |
 | Control de versions | Git i GitHub |
 | Entorn de treball | Kali Linux i Visual Studio Code |
@@ -306,6 +306,6 @@ Els resultats reals, les proves executades i les evidències s'incorporaran dura
 | D6 | Volum persistent local, fora de SQL |
 | D7 | `taskflow_audit.audit_events` |
 
-Referència versionada: `407467c`. Els identificadors SQL són `bigint`; els perfils físics són `ADMIN`, `MANAGER`, `MEMBER`. Els estats són `PENDENT`, `EN_PROCES`, `EN_REVISIO`, `COMPLETADA`. Aquestes equivalències no modifiquen el contracte HTTP. La representació dels identificadors a Java i JavaScript resta pendent de coordinació.
+Referència actual: TaskFlow_AA1.2_Codi(2).zip (18/12/2026). Els identificadors SQL són `bigint`; els perfils físics són `ADMIN`, `MANAGER`, `MEMBER`. Els estats són `PENDENT`, `EN_PROCES`, `EN_REVISIO`, `COMPLETADA`. Aquestes equivalències no modifiquen el contracte HTTP. La representació dels identificadors a Java i JavaScript resta pendent de coordinació.
 
-Les transicions i els permisos funcionals dels apartats 3 i 5 es mantenen. La FK composta de `tasks` garanteix la pertinença del responsable assignat al projecte; el servidor ha de validar perfil, compte actiu i autorització. La migració, la criptografia (#19) i les proves reals resten pendents.
+Les transicions i els permisos funcionals dels apartats 3 i 5 es mantenen. El backend verifica la pertinença del responsable al projecte, el perfil, el compte actiu i l'autorització. L'esquema del ZIP no inclou la FK composta anterior. La integració, la selecció i verificació formal del control criptogràfic (#19) i les proves reals resten pendents. El candidat ZIP inclou HMAC, però no n'acredita la verificació.
