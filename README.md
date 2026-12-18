@@ -1,54 +1,41 @@
-# TaskFlow
+# TaskFlow · AA1.2 — Fita F1
+**Equip:** Gisela Esteve i Emma Rosendo · ENTI-UB
 
-Aplicació web de gestió de projectes i tasques orientada a estudiants i petits equips de treball.
+Candidat inicial basat en el ZIP de referència. R01–R07 i recorreguts complets s'integraran a les fites següents. F1 mostra una dada fictícia de PostgreSQL a React mitjançant Spring Boot. L'endpoint `/api/demo` és temporal, només retorna l'usuari fictici fix i es retirarà a F2.
 
-## Informació del projecte
+## Entorn
+Kali Linux, Visual Studio Code, Git, Java 25, Maven 3.9.x, Node.js 24, npm, Docker Compose, OpenSSL, Python 3 i curl. Versions fixades al ZIP: Spring Boot 4.1.1, React 19.3.0, Vite 8.0.0, PostgreSQL 18.6. Pendents de verificar al laboratori.
 
-- Assignatura: Programació Segura
-- Activitat: AA1.2 — Desenvolupament segur de l'aplicació
-- Centre: ENTI-UB
-- Grup: 10
+## Preparació
+Des de la terminal integrada de Visual Studio Code, en un clon net:
+```bash
+bash scripts/setup-env.sh
+docker compose up -d db
+docker compose ps
+(cd frontend && npm ci)
+```
+No eliminar volums existents. No publicar `.env` ni credencials.
 
-## Integrants
+Terminal 1:
+```bash
+bash scripts/run-backend.sh
+```
+Terminal 2:
+```bash
+cd frontend
+npm run dev
+```
+Obrir http://127.0.0.1:5173. L'API usa el port 3001; el proxy de Vite envia les peticions al servidor. React no accedeix directament a SQL.
 
-- Gisela Esteve
-- Emma Rosendo
+## Comprovacions F1
+Amb backend i PostgreSQL actius:
+```bash
+bash scripts/proves-f1.sh
+```
+Resultat esperat: les dues bases existeixen, es recupera el registre fictici `membre`, es denega la connexió creuada i l'API retorna `{"username":"membre"}`. Capturar també la pantalla React. No s'han d'incloure secrets en les evidències.
 
-## Objectiu
-
-Desenvolupar una aplicació web segura a partir del disseny elaborat a l'AA1.1, mantenint els requisits R01–R07, els casos d'ús originals i els controls de seguretat associats.
-
-## Tecnologies previstes
-
-- Frontend: React.
-- Backend: Java i Spring Boot.
-- Base de dades: PostgreSQL.
-- Control de versions: Git i GitHub.
-- Entorn de desenvolupament: Kali Linux i Visual Studio Code.
-
-Les versions concretes es documentaran després de verificar l'entorn de desenvolupament.
-
-## Arquitectura
-
-L'aplicació estarà formada per una interfície React que consumirà una API REST desenvolupada amb Spring Boot.
-
-S'utilitzaran dues bases de dades independents:
-
-- `taskflow_app`: dades de l'aplicació.
-- `taskflow_audit`: registre intern i traçabilitat.
-
-## Perfils d'usuari
-
-- Administrador.
-- Gestor.
-- Membre.
-
-## Metodologia de treball
-
-El desenvolupament seguirà la metodologia GitFlow, amb issues, fites, Pull Requests i dos cicles TDD.
-
-## Estat del projecte
-
-Projecte en fase inicial de preparació de l'entorn i del repositori.
-
-Les instruccions d'instal·lació, configuració, execució i proves s'incorporaran a mesura que es verifiqui el desenvolupament.
+## Documentació
+- `docs/abast-mvp.md`, `docs/tracabilitat.md`, `docs/model-dades.md`
+- DFD originals i adaptats editables a `docs/`.
+- `docs/us-ia.md` i `ESTAT_PROJECTE.md`.
+- `docs/decisions.md`: exclusivament autoria humana.
