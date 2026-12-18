@@ -7,3 +7,5 @@ Data de preparació: 18/12/2026. Funcionalitat nova: diferenciar la manca d'iden
 4. Regressió: `python3 scripts/proves-f2.py` i `(cd backend && mvn test)`.
 
 L'entorn actual no disposa de Java 25, Maven, Docker ni PostgreSQL. Es mantindran els commits ordenats per poder executar Red i Green a Kali i guardar la sortida amb data i SHA. No es fabrica cap historial de proves.
+
+Commit Red (prova definida): `dd8e5ed10237531fb341bad4b34d9c528aa81e05`. Executar aquest commit amb la base de dades de laboratori i capturar el resultat real abans de passar al commit de canvi.

@@ -29,3 +29,20 @@ Obrir http://127.0.0.1:5173. L'API usa el port 3001. Comptes ficticis: admin, ge
 
 ## Integració prevista F2
 La versió final de la fita inclourà el contracte de l'API i comprovacions HTTP amb registres ficticis. No confondre codi versionat amb resultats de proves executades. La revisió i execució a Kali resten pendents.
+
+## Comprovacions F2
+Amb l'API i la base de dades actives:
+```bash
+set -a; source .env; set +a
+python3 scripts/proves-f2.py
+python3 scripts/proves-tdd-http.py
+(cd backend && mvn test)
+```
+Les proves creen projectes ficticis nous, comproven els permisos i l'estat i desactiven/reactiven un compte fictici de proves. Executar només en un entorn de laboratori amb dades fictícies. Vegeu docs/tdd-f2.md per a les comprovacions Red i Green sobre els commits corresponents.
+
+## Recorreguts a capturar
+- Admin: desactivar i reactivar membre2.
+- Gestora: crear projecte, afegir membre i assignar tasca amb termini.
+- Membre: passar a En procés, publicar comentari i enviar a En revisió.
+- Gestora: completar tasca; comprovar que persisteix després de recarregar.
+- Casos rebutjats: usuari sense sessió, perfil incorrecte i membre extern al projecte.
