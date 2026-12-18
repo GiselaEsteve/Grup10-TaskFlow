@@ -20,3 +20,7 @@ TaskFlow parteix d'un candidat de codi i documentació generat amb IA. L'equip m
 - Canvis: PR #31 (MVP), #34 (PostgreSQL), #32 (DFD), #33 (circuit). El registre d'evidències és `evidencies/f1-revisio-2026-12-18.md`.
 - Verificació: sintaxi Bash, XML i JSON correctes; `npm ci --offline` no completat per falta de memòria cau. No s'han executat les proves funcionals: manca Java 25, Maven, Docker i PostgreSQL en aquest entorn.
 - Límit: cal validar el circuit des de Kali amb Visual Studio Code, comprovar els permisos i guardar la captura. L'equip ha de revisar les aportacions i completar les tasques humanes; no s'han inventat resultats ni dates de lliurament anteriors.
+
+## F2 — 18/12/2026
+
+El registre complet del prompt i les propostes d'IA de la segona fita es troba a [registre-f2.md](registre-f2.md). PR #36, #37 i #35. Les verificacions reals de Kali s'ajornen per indicació de l'equip; els criteris no demostrats es mantenen pendents.

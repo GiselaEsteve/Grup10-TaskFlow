@@ -9,3 +9,5 @@ Data de preparació: 18/12/2026. Funcionalitat nova: diferenciar la manca d'iden
 L'entorn actual no disposa de Java 25, Maven, Docker ni PostgreSQL. Es mantindran els commits ordenats per poder executar Red i Green a Kali i guardar la sortida amb data i SHA. No es fabrica cap historial de proves.
 
 Commit Red (prova definida): `dd8e5ed10237531fb341bad4b34d9c528aa81e05`. Executar aquest commit amb la base de dades de laboratori i capturar el resultat real abans de passar al commit de canvi.
+
+Commit de canvi Green previst: `875197f1a281e66fbe1e0386e2c4c027f96a5826`. PR #35. Els termes Red i Green identifiquen la intenció dels commits, no resultats d'execució. Cal executar-los realment i documentar els resultats abans de considerar TF-13 completada.
