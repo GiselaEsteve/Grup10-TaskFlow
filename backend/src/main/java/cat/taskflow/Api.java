@@ -1,5 +1,6 @@
 package cat.taskflow;
 import java.util.*;
+import java.time.LocalDate;
 import jakarta.servlet.http.*;
 import org.springframework.beans.factory.annotation.*;
 import org.springframework.boot.ApplicationRunner;
@@ -19,7 +20,9 @@ public class Api {
  record Actor(long id,String username,String role){}
  private ResponseStatusException deny(){return new ResponseStatusException(HttpStatus.FORBIDDEN,"Operació no autoritzada");}
  private ResponseStatusException bad(){return new ResponseStatusException(HttpStatus.BAD_REQUEST,"Dades no vàlides");}
+ private Map<String,Object> one(String sql,Object...args){var rows=db.queryForList(sql,args);if(rows.size()!=1)throw new ResponseStatusException(HttpStatus.NOT_FOUND);return rows.getFirst();}
  private long number(Map<String,Object> row,String k){return ((Number)row.get(k)).longValue();}
+ private long id(Map<String,Object> row,String k){Object v=row.get(k);if(!(v instanceof Number n)||n.longValue()<1||n.doubleValue()!=n.longValue())throw bad();return n.longValue();}
  private String text(Map<String,Object> row,String k,int limit){Object v=row.get(k);if(!(v instanceof String s)||s.isBlank()||s.length()>limit)throw bad();return s.strip();}
  private Actor actor(HttpServletRequest req){
   HttpSession s=req.getSession(false); if(s==null||!(s.getAttribute("actor") instanceof Long uid))throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
@@ -30,6 +33,10 @@ public class Api {
  private String csrf(HttpSession s){Object value=s.getAttribute("csrf");if(value==null){value=UUID.randomUUID().toString();s.setAttribute("csrf",value);}return value.toString();}
  private void guard(HttpServletRequest r){HttpSession s=r.getSession(false);if(s==null||!csrf(s).equals(r.getHeader("X-CSRF-Token")))throw deny();}
  private void role(Actor a,String role){if(!role.equals(a.role()))throw deny();}
+ private boolean manager(Actor a,long p){return "MANAGER".equals(a.role())&&Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM projects WHERE id=? AND manager_id=?)",Boolean.class,p,a.id()));}
+ private boolean member(Actor a,long p){return "MEMBER".equals(a.role())&&Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM project_members WHERE project_id=? AND account_id=?)",Boolean.class,p,a.id()));}
+ private void access(Actor a,long p){if(!manager(a,p)&&!member(a,p))throw deny();}
+ private Map<String,Object> task(Actor a,long t){var row=one("SELECT * FROM tasks WHERE id=?",t);access(a,number(row,"project_id"));return row;}
  @Bean ApplicationRunner seed(@Value("${TASKFLOW_DEMO_PASSWORD:}") String pw){return args->{
   if(pw.isBlank())return;if(pw.length()<14||pw.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72)throw new IllegalArgumentException("Demo password length");
   for(String[] pair:new String[][]{{"admin","ADMIN"},{"gestora","MANAGER"},{"membre","MEMBER"},{"membre2","MEMBER"}})
@@ -47,4 +54,14 @@ public class Api {
  @PostMapping("/logout") public void logout(HttpServletRequest r){guard(r);actor(r);r.getSession().invalidate();}
  @GetMapping("/accounts") public List<Map<String,Object>> accounts(HttpServletRequest r){role(actor(r),"ADMIN");return db.queryForList("SELECT id,username,role,active FROM accounts ORDER BY id");}
  @PatchMapping("/accounts/{id}") public void account(@PathVariable long id,@RequestBody Map<String,Object> b,HttpServletRequest r){guard(r);Actor a=actor(r);role(a,"ADMIN");if(id==a.id()||!(b.get("active") instanceof Boolean active))throw bad();if(db.update("UPDATE accounts SET active=? WHERE id=?",active,id)==0)throw new ResponseStatusException(HttpStatus.NOT_FOUND);}
+ @GetMapping("/members") public List<Map<String,Object>> members(HttpServletRequest r){role(actor(r),"MANAGER");return db.queryForList("SELECT id,username FROM accounts WHERE role='MEMBER' AND active ORDER BY username");}
+ @GetMapping("/projects") public List<Map<String,Object>> projects(HttpServletRequest r){Actor a=actor(r);if("MANAGER".equals(a.role()))return db.queryForList("SELECT id,name FROM projects WHERE manager_id=? ORDER BY id",a.id());if("MEMBER".equals(a.role()))return db.queryForList("SELECT p.id,p.name FROM projects p JOIN project_members m ON m.project_id=p.id WHERE m.account_id=? ORDER BY p.id",a.id());throw deny();}
+ @PostMapping("/projects") @ResponseStatus(HttpStatus.CREATED) public Map<String,Object> createProject(@RequestBody Map<String,Object> b,HttpServletRequest r){guard(r);Actor a=actor(r);role(a,"MANAGER");return one("INSERT INTO projects(name,manager_id) VALUES(?,?) RETURNING id,name",text(b,"name",150),a.id());}
+ @PostMapping("/projects/{p}/members") @ResponseStatus(HttpStatus.CREATED) public void addMember(@PathVariable long p,@RequestBody Map<String,Object>b,HttpServletRequest r){guard(r);Actor a=actor(r);if(!manager(a,p))throw deny();long member=id(b,"accountId");if(!Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM accounts WHERE id=? AND role='MEMBER' AND active)",Boolean.class,member)))throw bad();db.update("INSERT INTO project_members(project_id,account_id) VALUES(?,?) ON CONFLICT DO NOTHING",p,member);}
+ @GetMapping("/projects/{p}/members") public List<Map<String,Object>> projectMembers(@PathVariable long p,HttpServletRequest r){Actor a=actor(r);if(!manager(a,p))throw deny();return db.queryForList("SELECT a.id,a.username FROM accounts a JOIN project_members m ON m.account_id=a.id WHERE m.project_id=? AND a.active ORDER BY a.username",p);}
+ @GetMapping("/projects/{p}/tasks") public List<Map<String,Object>> tasks(@PathVariable long p,HttpServletRequest r){Actor a=actor(r);access(a,p);return db.queryForList("SELECT t.*, a.username AS assignee FROM tasks t JOIN accounts a ON a.id=t.assignee_id WHERE t.project_id=? ORDER BY t.id",p);}
+ @PostMapping("/projects/{p}/tasks") @ResponseStatus(HttpStatus.CREATED) public Map<String,Object> createTask(@PathVariable long p,@RequestBody Map<String,Object> b,HttpServletRequest r){guard(r);Actor a=actor(r);if(!manager(a,p))throw deny();long assignee=id(b,"assigneeId");if(!Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM project_members m JOIN accounts a ON a.id=m.account_id WHERE m.project_id=? AND m.account_id=? AND a.active)",Boolean.class,p,assignee)))throw bad();LocalDate deadline;try{deadline=LocalDate.parse(text(b,"deadline",10));}catch(java.time.DateTimeException e){throw bad();}return one("INSERT INTO tasks(project_id,assignee_id,title,description,deadline) VALUES(?,?,?,?,?) RETURNING *",p,assignee,text(b,"title",160),text(b,"description",4000),deadline);}
+ @PatchMapping("/tasks/{t}/status") public void status(@PathVariable long t,@RequestBody Map<String,Object>b,HttpServletRequest r){guard(r);Actor a=actor(r);var row=task(a,t);String from=(String)row.get("status"),to=text(b,"status",30);if(!Rules.transition(a.role(),a.id()==number(row,"assignee_id"),manager(a,number(row,"project_id")),from,to))throw deny();if(db.update("UPDATE tasks SET status=? WHERE id=? AND status=?",to,t,from)!=1)throw new ResponseStatusException(HttpStatus.CONFLICT);}
+ @GetMapping("/tasks/{t}/comments") public List<Map<String,Object>> comments(@PathVariable long t,HttpServletRequest r){task(actor(r),t);return db.queryForList("SELECT c.id,c.body,c.created_at,a.username AS author FROM comments c JOIN accounts a ON a.id=c.author_id WHERE task_id=? ORDER BY c.id",t);}
+ @PostMapping("/tasks/{t}/comments") @ResponseStatus(HttpStatus.CREATED) public void comment(@PathVariable long t,@RequestBody Map<String,Object>b,HttpServletRequest r){guard(r);Actor a=actor(r);task(a,t);db.update("INSERT INTO comments(task_id,author_id,body) VALUES(?,?,?)",t,a.id(),text(b,"body",2000));}
 }
