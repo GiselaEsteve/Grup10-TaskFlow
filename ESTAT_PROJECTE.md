@@ -1,7 +1,9 @@
 # Estat actual del projecte TaskFlow – AA1.2
 
-**Darrera actualització:** 17/12/2026  
+**Darrera actualització:** 18/12/2026
 **Fita activa:** F1 — Preparació del projecte.
+
+> Actualització de coordinació del 18/12/2026: els diagnòstics locals del 17/12 es conserven com a antecedents. El model SQL versionat de TF-04 és la referència documental actual, però no se n’ha verificat el desplegament local. La revisió documental de TF-03 i el seu estat En revisió s’han confirmat mitjançant les captures de GitHub del 18/12. La resta d’estats del tauler i les aprovacions s’han de revalidar quan correspongui.
 
 ## 1. Informació general
 
@@ -109,13 +111,13 @@ El manteniment de les bases de dades del sistema queda pendent. No s'han realitz
 
 ### Perfils d'usuari
 
-| Perfil funcional | Valor SQL verificat | Responsabilitat prevista |
+| Perfil funcional | Valor SQL anterior (17/12) | Responsabilitat prevista |
 |---|---|---|
 | Administrador | `ADMINISTRADORA` | Gestió de comptes i perfils |
 | Gestor | `GESTORA` | Gestió de projectes, membres i tasques |
 | Membre | `MEMBRE` | Execució de tasques, comentaris i documents |
 
-Cal respectar els valors existents del model SQL fins que s'acordi qualsevol modificació.
+El model versionat de TF-04 utilitza `ADMIN`, `MANAGER` i `MEMBER`, respectivament. Cal coordinar aquesta correspondència amb el backend i l’API; no implica que la migració local s’hagi executat.
 
 L'administrador no ha de disposar automàticament d'accés als recursos de tots els projectes.
 
@@ -145,13 +147,13 @@ Els estats funcionals de TaskFlow no s'han de confondre amb els estats de seguim
 
 | Requisit | Funcionalitat | Estat actual |
 |---|---|---|
-| R01 | Comptes, perfils i sessions | Model SQL parcial existent. Autenticació i sessions pendents. |
-| R02 | Projectes, membres, tasques i estats | Model SQL parcial existent. Lògica de negoci i transicions pendents. |
-| R03 | Consultes i comentaris | Pendent d'implementar i verificar. |
-| R04 | Gestió de documents | Pendent d'implementar i verificar. |
+| R01 | Comptes, perfils i sessions | Model SQL local anterior i nou esquema versionat. Autenticació i sessions pendents. |
+| R02 | Projectes, membres, tasques i estats | Model SQL local anterior i nou esquema versionat. Lògica de negoci i transicions pendents. |
+| R03 | Consultes i comentaris | Esquema SQL de referència publicat; funcionalitat i desplegament pendents de verificar. |
+| R04 | Gestió de documents | Esquema SQL de metadades publicat; funcionalitat i volum pendents de verificar. |
 | R05 | Frontend React | Eines instal·lades. No s'ha identificat codi versionat. |
 | R06 | API REST Spring Boot | Eines instal·lades. No s'ha identificat codi versionat. |
-| R07 | Persistència i registre intern | Dues bases existents i persistència SQL parcial. Registre intern i separació efectiva de permisos pendents. |
+| R07 | Persistència i registre intern | Dues bases existents; nou esquema de negoci i auditoria versionat. Instal·lació, migració i permisos efectius pendents. |
 
 ### Casos d'ús prioritaris
 
@@ -168,6 +170,8 @@ No s'ha verificat cap recorregut funcional complet de l'aplicació.
 L'existència de taules i registres a PostgreSQL no acredita per si mateixa el compliment dels requisits funcionals.
 
 ## 6. Model de dades
+
+Els apartats 6.1–6.8 descriuen el diagnòstic anterior del 17/12/2026, no el nou esquema versionat. Vegeu 6.9 per a la referència actual.
 
 ### 6.1. Estat existent de taskflow_app
 
@@ -253,7 +257,7 @@ La clau forana composta garanteix que el compte assignat pertany al projecte qua
 
 La base de dades existeix, però no s'han identificat taules visibles mitjançant la consulta realitzada amb `\dt`.
 
-El model del registre intern encara està pendent de verificar o implementar.
+En el diagnòstic del 17/12, el model del registre intern estava pendent de verificar o implementar; el nou script es descriu a 6.9.
 
 El registre haurà d'incloure, com a mínim:
 
@@ -289,6 +293,24 @@ Aquestes observacions no constitueixen vulnerabilitats confirmades.
 No s'ha d'eliminar, recrear ni modificar el model existent sense revisar-lo prèviament i acordar els canvis necessaris.
 
 Les tasques relacionades amb aquesta revisió són TF-04 i TF-05.
+
+### 6.9. Model SQL versionat de referència (18/12/2026)
+
+Commit `407467c`, branca `features/tf-04-postgresql`. Revisió estàtica dels scripts exportats, sense execució SQL en aquest chat.
+
+| Base | Taules del model versionat |
+|---|---|
+| `taskflow_app` | `accounts`, `projects`, `project_members`, `tasks`, `comments`, `files` |
+| `taskflow_audit` | `audit_events` |
+
+- Identificadors bigint; perfils `ADMIN`, `MANAGER`, `MEMBER`; camp `active`.
+- `projects.manager_id` referencia `accounts.id`.
+- `tasks.description` és obligatori; l’assignació exigeix projecte, membre i termini conjuntament, o tots tres nuls. La FK composta referencia `project_members`.
+- Estats SQL: `PENDENT`, `EN_PROCES`, `EN_REVISIO`, `COMPLETADA`. Les transicions autoritzades continuen essent responsabilitat del servidor.
+- `files.integrity_tag` és obligatori; el control criptogràfic resta pendent de l’issue #19.
+- `audit_events`: `occurred_at`, `action`, `result`, `request_id`, `actor_id`, `resource_id` i identificador. Accions `LOGIN_FAILED`, `TASK_STATUS_CHANGED`, `FILE_DELETED`; resultats `SUCCESS`, `FAILURE`, `DENIED`.
+- Els scripts declaren permisos diferenciats: lectura, inserció i actualització de les taules de negoci i eliminació de fitxers per al rol d’aplicació; inserció limitada de camps d’auditoria per al rol d’auditoria. Cal verificar els permisos efectius i l’aïllament.
+- No s’ha acreditat la migració de les taules antigues ni l’execució dels scripts de prova.
 
 ## 7. Contracte de l'API
 
@@ -375,22 +397,25 @@ No s'ha acreditat encara l'eficàcia dels controls de seguretat de l'aplicació.
 |---|---|---|
 | `main` | `c8bdbc4` | Publicada |
 | `develop` | `c8bdbc4` | Publicada |
-| `features/tf-03-abast-tracabilitat` | `7409e9d` | Publicada, pendent d'integració |
+| `features/tf-03-abast-tracabilitat` | `efa91ab` | Publicada, pendent d’integració |
+| `features/tf-04-postgresql` | `407467c` | Publicada, pendent d’integració |
+| `features/tf-05-model-dfd-r07` | `465047a` | Publicada, pendent d’integració |
 
-Darrera branca local activa verificada:
-
-`features/tf-03-abast-tracabilitat`
-
-Abans de començar qualsevol tasca nova cal comprovar l'estat actualitzat del repositori i crear la branca corresponent a partir de `develop`.
-
-No s'han d'introduir canvis d'altres issues a la branca de TF-03.
+Darrera branca activa verificada: `features/tf-05-model-dfd-r07`. Segons el resum tècnic del 18/12, les branques locals estaven sincronitzades amb origin. La comprovació posterior amb `git fetch origin` i `git status --short --branch` confirma que aquesta branca estava sincronitzada i que el directori de treball era net.
 
 ### 9.3. Historial de commits verificats
 
-| Commit | Autora | Missatge |
-|---|---|---|
-| `c8bdbc4` | Gisela Esteve | Inicialitza l'estructura del repositori TaskFlow (#2) |
-| `7409e9d` | Gisela Esteve | Defineix l'abast del MVP i la traçabilitat STRIDE (#3) |
+| Commit | Missatge |
+|---|---|
+| `465047a` | Adapta la documentació de R07 i els DFD al model SQL actual (#5) |
+| `efa91ab` | Adapta l'abast i la traçabilitat al model SQL actual (#3) |
+| `407467c` | feat(db): implementar les bases de dades PostgreSQL i els controls de seguretat (TF-04, TF-05) |
+| `18e424a` | Adapta els DFD i el requisit R07 a les dues bases de dades (#5) |
+| `e6e0a17` | Completa els criteris d'acceptació i la revisió del MVP (#3) |
+| `f0a2c39` | docs: completar el document d'estat del projecte |
+| `9681490` | docs: afegir document d'estat i coordinació del projecte |
+| `7409e9d` | Defineix l'abast del MVP i la traçabilitat STRIDE (#3) |
+| `c8bdbc4` | Inicialitza l'estructura del repositori TaskFlow (#2) |
 
 ### 9.4. Pull Requests
 
@@ -402,7 +427,7 @@ Enllaç: https://github.com/GiselaEsteve/Grup10-TaskFlow/pull/31
 
 GitHub indica que es requereix almenys una revisió favorable.
 
-Encara no s'ha realitzat cap merge de la PR ni s'ha acreditat cap aprovació d'Emma.
+La captura de la PR #31 del 18/12 confirma cinc commits, tres fitxers afegits, 1.239 línies afegides, cap check registrat i cap aprovació (se’n requereix una). La descripció s’ha actualitzat i referencia la issue #3. La PR té les etiquetes `documentació`, `prioritat: alta` i `seguretat`, Gisela com a assignada i la fita F1. No figura com a element del tauler, on es fa el seguiment de la issue. No consta cap merge. Les PR de TF-04 i TF-05 no s’han confirmat; Emma n’haurà de coordinar la preparació i revisió.
 
 ### 9.5. Protecció de branques
 
@@ -424,20 +449,12 @@ La selecció exclusiva d'aquest mètode d'integració encara està pendent de co
 
 ### 9.6. Fitxers versionats
 
-| Fitxer | Branca on està disponible | Estat |
-|---|---|---|
-| `.gitignore` | main, develop i branca TF-03 | Versionat |
-| `README.md` | main, develop i branca TF-03 | Versionat |
-| `docs/abast-mvp.md` | Branca TF-03 | Pendent d'integració |
-| `docs/tracabilitat.md` | Branca TF-03 | Pendent d'integració |
+- Base del repositori: `.gitignore`, `README.md`.
+- TF-03: `docs/abast-mvp.md`, `docs/tracabilitat.md`, `ESTAT_PROJECTE.md` (versió anterior publicada a la PR #31; aquesta actualització encara no està publicada).
+- TF-04: `database/01-init.sh`, `database/README.md`, `database/schema/app.sql`, `database/schema/audit.sql`, `database/tests/integrity.sql`, `database/tests/permissions.sql`.
+- TF-05: `docs/adaptacio-r07.md`, `docs/dfd/fluxos-dfd.md`, `docs/dfd/TaskFlow_DFD_N0_N1_N2.drawio`.
 
-El commit de TF-03 incorpora:
-
-- `docs/abast-mvp.md`: 264 línies.
-- `docs/tracabilitat.md`: 159 línies.
-- Total: 423 línies afegides.
-
-No s'ha identificat codi React, Spring Boot ni scripts SQL versionats a les branques revisades.
+Els fitxers de les tres branques de treball estan publicats però no integrats a develop. No s’ha acreditat codi React o Spring Boot nou.
 
 ### 9.7. GitHub Projects
 
@@ -486,17 +503,19 @@ Només es preveu publicar una release final.
 | Issue | Tasca | Responsable prevista | Estat de seguiment |
 |---|---|---|---|
 | TF-01 (#1) | Revisar l'estat inicial del repositori | Gisela | Completada |
-| TF-02 (#2) | Organitzar el repositori i configurar GitFlow | Gisela | En curs |
-| TF-03 (#3) | Definir l'abast i la traçabilitat del MVP | Gisela | En revisió |
-| TF-04 (#4) | Configurar les dues bases de dades PostgreSQL | Emma | Configuració parcial existent, pendent de validació |
-| TF-05 (#5) | Adaptar el model de dades i els DFD a R07 | Emma | Pendent |
+| TF-02 (#2) | Organitzar el repositori i configurar GitFlow | Gisela | Ajornada per acord de Gisela; estat Bloquejada proposat, no confirmat al tauler |
+| TF-03 (#3) | Definir l'abast i la traçabilitat del MVP | Gisela | En revisió, confirmat al tauler; 7/7 criteris documentals marcats; issue oberta |
+| TF-04 (#4) | Configurar les dues bases de dades PostgreSQL | Emma | En curs (seguiment tècnic); scripts publicats, validació efectiva pendent |
+| TF-05 (#5) | Adaptar el model de dades i els DFD a R07 | Emma | En curs (seguiment tècnic); documentació publicada, revisió formal pendent |
 | TF-06 (#6) | Preparar i verificar el circuit React–API–SQL | Gisela | En curs |
 
-Els estats de TF-04 i TF-06 descriuen el seguiment tècnic actual. Cal confirmar que les actualitzacions corresponents s'han aplicat al tauler de GitHub Projects.
+Només s’ha revalidat directament amb captura l’estat de TF-03 en aquesta actuació. Els estats de TF-02, TF-04, TF-05 i TF-06 s’han de confirmar al tauler. Gisela manté TF-02, TF-03 i TF-06; Emma és la responsable prevista de finalitzar TF-04 i TF-05, pendent d’acceptar la invitació i confirmar el repartiment. Aquesta responsabilitat no modifica l’autoria dels commits previs.
 
 Les issues de F2 a F6 es mantenen pendents.
 
 ### 9.10. Progrés del projecte
+
+Els indicadors compten issues, no PR. La captura del repositori del 18/12 mostra 29 issues obertes i una PR oberta; TF-01 és l’única issue tancada coneguda. El 14 % de la fita mostrat a GitHub és compatible amb el recompte que inclou la PR, diferent del recompte intern de sis issues.
 
 | Indicador | Resultat |
 |---|---:|
@@ -505,9 +524,9 @@ Les issues de F2 a F6 es mantenen pendents.
 | Progrés global de tancament d'issues | 3,33 % |
 | Issues completades de F1 | 1/6 |
 | Progrés de tancament de F1 | 16,67 % |
-| Commits verificats | 2 |
-| Branques publicades | 3 |
-| Pull Requests obertes | 1 |
+| Commits identificats a git log | 9 |
+| Branques publicades | 5 |
+| Pull Requests obertes | 1 segons la captura del repositori del 18/12 (PR #31) |
 | Pull Requests integrades | 0 |
 | Releases publicades | 0 |
 
@@ -540,8 +559,13 @@ Aquests percentatges corresponen al tancament d'issues, no al percentatge real d
 | EV-19 | Consulta de les taules SQL | Quatre taules visibles a taskflow_app |
 | EV-20 | Revisió de l'estructura i les restriccions SQL | Correcta, amb aspectes pendents de validar |
 | EV-21 | Consulta del nombre de registres | Deu registres identificats |
+| EV-22 | Revisió de la PR #31, commits i fitxers | Cinc commits i tres fitxers confirmats amb captures |
+| EV-23 | Actualització de la descripció de la PR #31 | Publicació confirmada als apartats visibles de la captura |
+| EV-24 | Consulta dels documents remots de TF-03 | Contingut complet revisat; arbre de treball net |
+| EV-25 | Revisió dels criteris documentals de TF-03 | Cobertura 7/7; caselles marcades a la issue #3 |
+| EV-26 | Publicació del comentari de validació documental | Confirmada amb captura de la issue #3 |
 
-Els identificadors EV-01–EV-21 són referències internes de seguiment assignades a comprovacions realment efectuades.
+Els identificadors EV-01–EV-26 són referències internes de seguiment assignades a comprovacions realment efectuades.
 
 No corresponen a identificadors de proves automatitzades.
 
@@ -561,7 +585,7 @@ No corresponen a identificadors de proves automatitzades.
 
 - Issue #1: revisió inicial del repositori.
 - Issue #2: configuració del repositori i GitFlow.
-- Issue #3: documentació de l'abast i la traçabilitat.
+- Issue #3: documentació de l'abast i la traçabilitat; comentari de validació documental del 18/12 i set criteris marcats.
 - Commit `c8bdbc4`.
 - Commit `7409e9d`.
 - Pull Request #31.
@@ -600,10 +624,11 @@ Les comprovacions de diagnòstic del repositori i PostgreSQL no substitueixen le
 
 ### 11.2. GitFlow
 
-- [ ] Revisar el contingut tècnic de la PR #31.
+- [x] Revisar la cobertura documental de la PR #31 (revisió independent de l’equip pendent).
 - [ ] Obtenir una aprovació real de l'altra integrant.
 - [ ] Integrar TF-03 a develop.
-- [ ] Completar els criteris d'acceptació de TF-03.
+- [x] Comprovar i marcar els set criteris documentals de TF-03; evidència publicada.
+- [ ] Contrastar els fluxos amb els DFD originals en la revisió independent i actualitzar coordinadament aquest document abans de la integració.
 - [ ] Tancar TF-03.
 - [ ] Completar els criteris pendents de TF-02.
 - [ ] Tancar TF-02.
@@ -617,9 +642,9 @@ Les comprovacions de diagnòstic del repositori i PostgreSQL no substitueixen le
 - [ ] Revisar les restriccions i les relacions.
 - [ ] Verificar els permisos efectius dels rols.
 - [ ] Verificar l'aïllament entre les dues bases de dades.
-- [ ] Preparar scripts SQL reproduïbles.
+- [x] Preparar scripts SQL versionats (reproducció pendent de prova).
 - [ ] Versionar la configuració necessària sense secrets.
-- [ ] Adaptar els models i els DFD a R07.
+- [x] Publicar l’adaptació documental dels models i DFD a R07 (revisió pendent).
 - [ ] Registrar els resultats reals de les comprovacions.
 - [ ] Completar TF-04 i TF-05.
 
@@ -644,7 +669,7 @@ Les comprovacions de diagnòstic del repositori i PostgreSQL no substitueixen le
 | PR #31 sense aprovació | Integració de la documentació | Pendent |
 | Invitació del professor pendent | Accés a les evidències del projecte | Fora de termini |
 | Model SQL pendent de validar | Compatibilitat del backend i la persistència | Pendent |
-| Scripts SQL no identificats al repositori | Reproducció de les bases de dades | Pendent |
+| Scripts SQL publicats, execució i integració pendents | Reproducció de les bases de dades | Pendent |
 | Contracte de l'API no acordat | Integració frontend-backend | Pendent |
 | Versions de les dependències no acordades | Preparació dels projectes | Pendent |
 | Incidència de col·lació de les bases del sistema | Manteniment de PostgreSQL | Pendent, no impedeix les consultes actuals a TaskFlow |
@@ -655,7 +680,8 @@ Les comprovacions de diagnòstic del repositori i PostgreSQL no substitueixen le
 | Chat | Responsabilitat |
 |---|---|
 | Planificació i coordinació | Seguiment global, issues, fites, GitFlow, entregues i bloquejos |
-| Bases de dades | PostgreSQL, model de dades, persistència i adaptació dels DFD |
+| Arquitectura, disseny i seguretat | DFD, model lògic, STRIDE i correspondència amb el model SQL de referència |
+| Bases de dades | PostgreSQL, model físic, persistència, migració i permisos SQL |
 | Backend | Spring Boot, API REST i lògica de negoci |
 | Frontend | React, interfície i integració amb l'API |
 | Seguretat | Controls de seguretat, permisos i criptografia |
@@ -706,6 +732,10 @@ Les contribucions s'hauran d'atribuir segons el treball realitzat.
 | 17/12/2026 | Gisela Esteve | Revisió dels rols i les quatre taules existents | Consultes \du i \dt |
 | 17/12/2026 | Gisela Esteve | Revisió de les columnes, claus i restriccions | Consultes \d+ |
 | 17/12/2026 | Gisela Esteve | Verificació dels deu registres persistents | Consultes COUNT(*) |
+| 18/12/2026 | Gisela Esteve | Revisió dels cinc commits i tres fitxers de TF-03; actualització de la descripció | PR #31 i captures |
+| 18/12/2026 | Gisela Esteve | Consulta dels documents de TF-03 publicats a origin | Sortides git --no-pager show |
+| 18/12/2026 | Gisela Esteve | Marcatge dels set criteris documentals i publicació del comentari de validació | Issue #3 i captures |
+| 18/12/2026 | Gisela Esteve | Acord de deixar la finalització de TF-04 i TF-05 a Emma i ajornar TF-02 | Confirmació de Gisela al chat de planificació |
 
 L'historial recull les actuacions i comprovacions acreditades. No atribueix a Gisela ni a Emma la creació de les bases de dades o taules preexistents.
 
@@ -729,14 +759,79 @@ L'historial recull les actuacions i comprovacions acreditades. No atribueix a Gi
 
 ## 14. Punt de continuació del projecte
 
-La fita activa continua sent F1 — Preparació del projecte.
+F1 continua essent la fita activa. TF-03 queda oberta i En revisió amb 7/7 criteris documentals marcats i evidència publicada. Cal contrastar aquesta actualització amb la versió remota d’ESTAT_PROJECTE.md i publicar-la de manera controlada, abans de l’aprovació de la PR #31. Gisela continuarà amb els criteris d’acceptació i les parts independents de TF-06; la connexió i validació completes depenen de TF-04. TF-02 queda ajornada fins a resoldre els accessos. Emma és la responsable prevista de finalitzar TF-04 i TF-05; cal confirmar-ne les PR i la revisió quan tingui accés. No s’ha d’iniciar F2 fins a revisar F1.
 
-La següent actuació tècnica consisteix a iniciar la revisió de les bases de dades amb el chat responsable de PostgreSQL.
+## 15. Actualització de coordinació — 18/12/2026
 
-Aquest chat haurà de treballar sobre la configuració existent i coordinar les issues TF-04 i TF-05 abans de generar el backend o modificar el model SQL.
+### 15.1. Publicacions confirmades
 
-Paral·lelament, cal completar els accessos de les integrants i del professor, i obtenir la revisió de la PR #31.
+| Tasca | Commit | Fitxers modificats | Insercions / supressions | Resultat |
+|---|---|---|---|---|
+| TF-03 | `efa91ab` | `docs/abast-mvp.md`, `docs/tracabilitat.md` | 32 / 5 | Push correcte; diff --check sense errors |
+| TF-05 | `465047a` | `docs/adaptacio-r07.md`, `docs/dfd/fluxos-dfd.md` | 44 / 4 | Push correcte; diff --cached --check sense errors |
 
-No s'ha d'iniciar la implementació de les funcionalitats de F2 fins que la primera fita hagi estat revisada.
+Cap fitxer creat ni eliminat en aquests dos commits. El drawio no presenta canvis segons git status. Els commits estan sincronitzats amb origin. No s’ha modificat SQL, API ni `docs/decisions.md` en aquesta actuació. No s’han executat proves SQL, funcionals ni de seguretat des del chat d’arquitectura. Les comprovacions Git no equivalen a proves de l’aplicació.
 
-Aquest document reflecteix l'estat verificat del projecte a data de 17/12/2026 i s'haurà d'actualitzar després de cada avanç rellevant.
+### 15.2. Arquitectura i traçabilitat
+
+Per indicació de l’usuària, el model SQL de TF-04 és la referència documental. Es mantenen R01–R07, CU01–CU03, RS01–RS05 i AM06/AM07/AM10. Els DFD mantenen D1–D5 per a dades de negoci, D6 per al volum local i D7 per al registre intern independent. F37 correspon al login fallit, F38/F2A15 al canvi d’estat i F39/F2B19 a l’eliminació documental; els fluxos de nivell 2 detallen els de nivell 1.
+
+### 15.3. Qüestions obertes
+
+- Migració de l’esquema preexistent i confirmació de dades fictícies.
+- Representació bigint a l’API i correspondència dels perfils i estats.
+- Revisió dels límits de longitud, unicitat de títols i eliminació en cascada del model anterior.
+- Control criptogràfic de negoci (#19) i significat d’integrity_tag.
+- Coherència dels esdeveniments d’auditoria, informació dels canvis d’estat i tractament de fallades entre bases i volum.
+- Verificació efectiva de mínim privilegi, aïllament i proves SQL.
+- Coordinació de les proves R07 amb TDD1 (#13) i TDD2 (#22); no es declaren superades.
+- Revisió dels criteris d’acceptació i integració de TF-03, TF-04 i TF-05.
+
+### 15.4. Evidència i límits de l’actualització
+
+Font: sortides de terminal facilitades per l’usuària el 18/12/2026 i scripts SQL exportats del commit `407467c`. No s’ha consultat directament el tauler de GitHub ni verificat l’estat actual de les invitacions, aprovacions o assignacions. Es conserven les dades històriques i les responsabilitats previstes sense atribuir contribucions noves no acreditades.
+
+Aquest apartat conserva el resum del chat d’arquitectura. L’apartat 16 incorpora les comprovacions posteriors del chat de planificació. La versió consolidada encara és fora del repositori i s’ha de contrastar amb la versió remota abans de publicar-la.
+
+
+## 16. Validació documental i coordinació de TF-03 — 18/12/2026
+
+### 16.1. Criteris d’acceptació de la issue #3
+
+| Criteri original | Evidència documental | Resultat |
+|---|---|---|
+| L'abast del MVP està definit i prioritzat. | `docs/abast-mvp.md`, apartats 2, 4 i 9 | Cobert |
+| Es mantenen els identificadors R01–R07. | `docs/abast-mvp.md`, apartat 4 | Cobert |
+| Es conserven els perfils i els casos d'ús originals. | `docs/abast-mvp.md`, apartats 3, 5 i 6 | Cobert |
+| Les tres amenaces prioritàries estan relacionades amb els fluxos DFD. | `docs/tracabilitat.md`, apartat 3 | Cobert |
+| Cada amenaça disposa d'un requisit de seguretat, un control i una prova prevista. | `docs/tracabilitat.md`, apartats 3 i 4 | Cobert |
+| Les evidències pendents estan identificades. | `docs/tracabilitat.md`, apartats 8 i 9 | Cobert |
+| Les funcionalitats fora de l'abast estan delimitades. | `docs/abast-mvp.md`, apartat 10 | Cobert |
+
+Resultat: 7/7 criteris documentals marcats a GitHub, amb comentari de validació publicat per Gisela. La revisió independent de la correspondència amb els DFD originals i l’aprovació de la PR continuen pendents. No s’ha verificat l’eficàcia dels controls ni executat proves SQL, funcionals o de seguretat.
+
+### 16.2. Distribució de les qüestions pendents
+
+Assignació de seguiment proposada, sense crear issues duplicades ni modificar-ne els criteris originals:
+
+| Qüestió | Issue |
+|---|---|
+| Migració, integritat, permisos i aïllament SQL | #4 |
+| Correspondència final entre DFD i model | #5 |
+| Representació bigint a Java i JavaScript; contracte inicial | #6 |
+| Acció administrativa i sessions de comptes desactivats | #7, #8 i #14 |
+| Límits de longitud i restriccions funcionals | #4 i issues funcionals corresponents |
+| Coherència i fallades d’auditoria | #17 |
+| Significat d’integrity_tag i selecció del control criptogràfic | #19 |
+| Implementació del control criptogràfic | #21, coordinada amb #22 |
+| Proves complementàries de R07 i defensives | #4, #13, #22 i #24, segons el seu abast |
+
+### 16.3. Continuació i límits
+
+- TF-02: ajornada per indicació de Gisela; Emma encara no ha acceptat la invitació i el professor encara no ha estat convidat, segons la confirmació de Gisela.
+- TF-03: PR #31 oberta, revisió i integració pendents. No cal crear una altra PR.
+- TF-04 i TF-05: finalització a càrrec d’Emma quan es confirmi el repartiment i els accessos. No s’atribueixen a Emma les contribucions prèvies sense evidència.
+- TF-06: següent tasca de Gisela; revisar els criteris originals, acordar versions i dependències, i preparar una branca des de develop actualitzat. No anticipar els comportaments seleccionats per als cicles TDD ni declarar el circuit verificat abans de les proves reals.
+- Ordre d’integració proposat: TF-04 validada, TF-05 i TF-03; les revisions es poden fer en paral·lel. Cal revalidar dependències i aprovacions abans de cada merge.
+
+En aquesta actuació de planificació només s’han verificat i actualitzat elements de GitHub i s’ha preparat aquest Markdown consolidat. No s’ha publicat cap commit nou, ni modificat el repositori, el model SQL, l’API o `docs/decisions.md`. La versió remota del document encara s’ha de comparar abans de substituir-la.
