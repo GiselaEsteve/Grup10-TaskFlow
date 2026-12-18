@@ -28,3 +28,8 @@ logs/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Volum privat i artefactes
+storage/
+build/*
+!build/.gitkeep
