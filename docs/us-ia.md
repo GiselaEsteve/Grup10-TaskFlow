@@ -60,3 +60,9 @@ Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero 
 - Entrada real: sis captures de Gisela sense text addicional, commit `a372d8b`.
 - Resultats observats: Green HMAC, HTTP TDD inicial, F2 i F3 completades, Maven 8/8. ChatGPT documenta els resultats i prepara la PR per revisió humana. Les captures noves no s'adjunten al repositori en aquest canvi.
 - Revisió del diff i exclusions de secrets; no és auditoria exhaustiva de l'historial. No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: TF-23/24
+
+- Prompt literal: «vamos» (continuació després de validar refactor i regressions).
+- ChatGPT contrasta R01–R07 amb develop i candidata F4, prepara correcció de la descàrrega React i prova de persistència en dues fases. Sintaxi Python i comprovació aïllada Node amb simulacions correctes; execució real a Kali pendent. RS05 es registra com a mancança no verificada. No es modifica el registre humà de decisions.

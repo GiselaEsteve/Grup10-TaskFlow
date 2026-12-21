@@ -1,0 +1,19 @@
+# TF-23 — Revisió de requisits del MVP (21/12/2026)
+
+Base integrada `develop` a `acd3b16` (F3). Candidata F4 `bba7434` (PR #42 encara pendent de revisió). No es confon el codi disponible a la branca amb la integració.
+
+| Requisit | Cobertura i evidència real | Pendent |
+|---|---|---|
+| R01 | API sessió, login/logout, comptes actius, ADMIN/MANAGER/MEMBER; F2/F3 i regressió `a372d8b`; UI administradora F2 | Reproducció independent |
+| R02 | Projectes, membres, tasques, responsable, termini i estats; F2/F3, CU01–03 i RulesTest | Reproducció; persistència R07 |
+| R03 | Consultes per recurs i comentaris amb autor/data; F2/F3 i UI membre | Reproducció |
+| R04 | PDF/TXT, límits 5 MiB i 10, metadades i UUID privat, descàrrega/eliminació autoritzada; F3; HMAC validat a F4 | Error de descàrrega al portal; correcció d'aquesta branca i validació UI |
+| R05 | React amb els tres perfils, formularis i accions; captures de F2/F3 | Build i prova UI del canvi F4 |
+| R06 | API Java/Spring Boot, consultes parametritzades, sessió i CSRF, permisos i validació; regressió `a372d8b` | Reproducció |
+| R07 | Dues bases independents i fitxers privats; permisos i auditoria F3, regressió F4 | Prova abans/després de reinici real (TF-24) |
+
+Mancança concreta: l'enllaç de descàrrega React no tracta explícitament l'error 409 d'integritat. Es modifica el clic ordinari perquè només lliuri un Blob si la resposta és correcta; els errors es mostren mitjançant el mecanisme existent. El servidor continua essent l'autoritat de seguretat. No s'afegeixen funcions fora de l'abast. Prova aïllada Node amb fetch i DOM simulats: resposta 409 no crea descàrrega, resposta correcta sí. Build i navegador pendents.
+
+Seguretat: RS01–RS03 i HMAC tenen evidències reals; RS04 (BCrypt, sessió, CSRF) té controls locals. HTTPS no està desplegat en aquest laboratori HTTP local. RS05: no s'observa limitació explícita de peticions/login a l'API actual; cal resoldre o documentar amb l'equip a TF-24/TF-26, no es declara verificat. No es declara confidencialitat amb HMAC, ni atomicitat distribuïda, ni reproducció en una altra màquina.
+
+No es dupliquen les funcionalitats implementades de F2/F3 ni s'amplia l'abast funcional (xat, notificacions, etc.). Estat de TF-23: revisió estàtica feta; validació de la correcció UI i integració pendents.
