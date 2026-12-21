@@ -90,3 +90,11 @@ Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero 
 
 - Entrada real: vuit captures de Gisela, sense text addicional. `56c13b9`: npm audit/build, reinici PostgreSQL, persistència, HMAC, TDD HTTP, regressions F2/F3 i Maven 12/12 correctes.
 - ChatGPT registra evidències textuals i prepara PR #43 per revisió; no publica captures noves ni modifica `docs/decisions.md`. La reproducció independent es manté pendent.
+
+## F4 — 21/12/2026: TF-25/26
+- Petició resumida: continuar amb la documentació i la revisió dels criteris després de les regressions finals F4.
+- ChatGPT consulta enunciat AA1.2, issues #25–30, documents de la candidata f35026e i revisions GitHub reals. Prepara README, API, model, explicació DFD, traçabilitat, registre de riscos, estat i matriu de vint indicadors. No canvia codi ni executa noves proves Kali.
+- Verificació: contrast amb evidències de 56c13b9, revisió de resultats i revisions anteriors del compte erosnij. No hi ha aprovació #42/#43, ni prova de segon Linux, ni release final, ni registre de decisions humanes en la candidata. 
+- Les captures originals d'IA/historial i de F4 resten pendents de selecció, revisió de secrets i autorització de publicació. No es creen evidències artificials. No es crea ni edita docs/decisions.md.
+
+- Publicació autoritzada de la documentació tècnica i el resum d'IA; s'exclouen captures privades, secrets i l'historial complet.
