@@ -66,3 +66,9 @@ Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero 
 
 - Prompt literal: «vamos» (continuació després de validar refactor i regressions).
 - ChatGPT contrasta R01–R07 amb develop i candidata F4, prepara correcció de la descàrrega React i prova de persistència en dues fases. Sintaxi Python i comprovació aïllada Node amb simulacions correctes; execució real a Kali pendent. RS05 es registra com a mancança no verificada. No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: persistència i preparació UI
+
+- Entrada real: tres captures de Gisela (sense prompt textual addicional) de prepara i verifica a `811bed3`. Les dues fases han passat; captura del reinici encara pendent.
+- ChatGPT registra el resultat i prepara l'alteració/restauració exclusiva de la fixture per comprovar el missatge React. Sintaxi Python correcta, execució real pendent. No es publica cap captura nova ni es modifica el registre humà de decisions.

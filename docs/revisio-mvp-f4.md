@@ -17,3 +17,8 @@ Mancança concreta: l'enllaç de descàrrega React no tracta explícitament l'er
 Seguretat: RS01–RS03 i HMAC tenen evidències reals; RS04 (BCrypt, sessió, CSRF) té controls locals. HTTPS no està desplegat en aquest laboratori HTTP local. RS05: no s'observa limitació explícita de peticions/login a l'API actual; cal resoldre o documentar amb l'equip a TF-24/TF-26, no es declara verificat. No es declara confidencialitat amb HMAC, ni atomicitat distribuïda, ni reproducció en una altra màquina.
 
 No es dupliquen les funcionalitats implementades de F2/F3 ni s'amplia l'abast funcional (xat, notificacions, etc.). Estat de TF-23: revisió estàtica feta; validació de la correcció UI i integració pendents.
+
+
+## Prova manual UI F4
+
+Amb frontend de la branca actual i backend actiu, obrir projecte `Persistencia F4 ...` de la fixture (gestora o membre), seleccionar tasca i descarregar `persistencia.txt`. Ha de descarregar bytes originals. Executar des de l'arrel `python3 scripts/prova-ui-integritat-f4.py altera`; només canvia un byte del TXT fictici identificat per la fixture desada, amb comprovació prèvia dels bytes. Repetir clic a la UI: ha de mostrar `Conflicte de dades o integritat`, sense descàrrega nova. En acabar, executar `python3 scripts/prova-ui-integritat-f4.py restaura` i repetir la descàrrega correcta. No alterar altres fitxers. Sintaxi del script correcta, prova UI real pendent. `npm audit` i `npm run build` també pendents per aquesta branca.

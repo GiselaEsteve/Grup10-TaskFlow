@@ -7,3 +7,8 @@ Prova en dues fases, sense esborrar dades ni canviar claus. Només dades fictíc
 3. Amb backend actiu, carregar .env i executar `python3 scripts/proves-persistencia-f4.py verifica`.
 
 Resultats esperats: APP correcte, fitxer HTTP 200 amb bytes exactes, auditoria amb els mateixos IDs, UUID, dates, actor i recurs; missatge PERSISTENCIA F4. Cal evidència del reinici real i les dues fases. Sintaxi Python comprovada; execució real pendent. Les regressions funcionals/defensives de TF-24 ja consten a `docs/tdd-f4.md` (`a372d8b`); persistència no acreditada fins a aquesta execució. No es prova restauració de backup ni fallada abrupta.
+
+
+## Resultats observats — 21/12/2026
+
+Tres captures de Kali de Gisela al commit `811bed3`: fase prepara, projecte/tasca 11, HTTP 201 en creacions i HTTP 200 en estat/eliminació, APP i document originals correctes, dos esdeveniments d'auditoria identificats, missatge PREPARAT. Fase verifica: noves sessions, consultes HTTP 200, projecte/pertinença/tasca/termini/estat/comentari/metadades correctes, descàrrega HTTP 200 amb bytes exactes i eliminació anterior conservada, els mateixos dos esdeveniments amb IDs, dates, actor, recurs i UUID; missatge PERSISTENCIA F4. La captura de reinici de PostgreSQL/backend encara no s'ha aportat; es constata la conservació entre les dues execucions, no es afirma reinici independentment acreditat fins a la seva evidència. Fixture conservada per prova UI.
