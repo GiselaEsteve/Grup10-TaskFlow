@@ -17,7 +17,8 @@ Base: /api. Totes les operacions protegides comproven una sessió local activa i
 | POST /projects/{p}/tasks | title,description,assigneeId,deadline (ISO) | Gestora titular | Tasca |
 | PATCH /tasks/{t}/status | status | Responsable o gestora, segons transició | Canvi |
 | GET/POST /tasks/{t}/comments | body (POST) | Usuari vinculat | Llista/alta |
+| GET/POST /tasks/{t}/files | multipart file (POST) | Usuari vinculat | Llista / alta 201 |
+| GET /files/{f} | — | Usuari vinculat | Descàrrega com a adjunt |
+| DELETE /files/{f} | — | Autor o gestora titular | Eliminació |
 
-
-
-Errors F2: 400 dades invàlides, 401 sessió/credencials, 403 permís o CSRF, 404 recurs no disponible, 409 conflicte. Estats PENDENT, EN_PROCES, EN_REVISIO, COMPLETADA. Fitxers i auditoria es completaran a F3.
+Errors F3: 400 dades invàlides, 401 sessió/credencials, 403 permís o CSRF, 404 recurs no disponible, 409 conflicte. Estats PENDENT, EN_PROCES, EN_REVISIO, COMPLETADA. Fitxers: PDF (signatura inicial) i TXT UTF-8 sense NUL, màxim 5 MiB i 10 documents per tasca; 413 si mida excedida. La signatura PDF no acredita que el contingut sigui segur. F3 no incorpora encara HMAC; auditoria i control criptogràfic s’integren en les etapes següents.

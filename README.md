@@ -1,7 +1,7 @@
-# TaskFlow · AA1.2 — Fita F2
+# TaskFlow · AA1.2 — Fita F3
 **Equip:** Gisela Esteve i Emma Rosendo · ENTI-UB
 
-Basant-se en `TaskFlow_AA1.2_Codi(2).zip`, F2 integra autenticació local, comptes, projectes, tasques, comentaris i permisos. F3 incorporarà documents i l'escriptura del registre intern; F4 completarà el control criptogràfic i proves. F1 està integrada a develop; la validació real a Kali es conserva a `evidencies/f1-validacio-kali-2026-12-18.md`.
+Basant-se en `TaskFlow_AA1.2_Codi(2).zip`, F2 integra autenticació local, comptes, projectes, tasques, comentaris i permisos. F3 incorpora documents i el registre intern (en PR successives); F4 completarà el control criptogràfic i proves. F1 està integrada a develop; la validació real a Kali es conserva a `evidencies/f1-validacio-kali-2026-12-18.md`.
 
 ## Entorn
 Kali Linux, Visual Studio Code, Git, Java 25, Maven 3.9.x, Node.js 24, npm, Docker Compose, OpenSSL, Python 3 i curl. Versions del projecte: Spring Boot 4.1.1, React 19.3.0, Vite 8.4.4, PostgreSQL 18.6. Entorn i recorreguts F2 verificats a Kali; vegeu `evidencies/f2-revisio-2026-12-18.md`.
@@ -46,3 +46,6 @@ Les proves creen projectes ficticis nous, comproven els permisos i l'estat i des
 - Membre: passar a En procés, publicar comentari i enviar a En revisió.
 - Gestora: completar tasca; comprovar que persisteix després de recarregar.
 - Casos rebutjats: usuari sense sessió, perfil incorrecte i membre extern al projecte.
+
+## Documents F3
+PDF/TXT fins a 5 MiB i 10 per tasca (límit serialitzat en la instància local), emmagatzematge privat `storage/` amb noms UUID, permisos Linux 0700 directori i 0600 fitxer. No publicar fitxers reals. L'API comprova sessió, pertinença i CSRF en mutacions. HMAC encara no implementat: `integrity_tag` conté el marcador `PENDENT_F4`, no és una etiqueta criptogràfica; els fitxers de laboratori d’aquesta fita no s’han de considerar autenticats criptogràficament. Les comprovacions reals F3 resten pendents.
