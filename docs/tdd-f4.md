@@ -24,3 +24,24 @@ python3 scripts/proves-tdd-hmac.py
 Canvi preparat després de Red: classe `DocumentIntegrity`, HMAC-SHA-256 amb Java JCA, clau de 32 bytes codificada en 64 caràcters hexadecimals a `TASKFLOW_HMAC_KEY` (ja generada per setup-env.sh), comparació `MessageDigest.isEqual`, verificació abans de lliurar els mateixos bytes. No s'ha modificat la prova Red. Fitxers antics amb `PENDENT_F4` es rebutgen amb HTTP 409; no es signen retroactivament. Cal tornar a pujar els documents ficticis si escau. Clau absent o incorrectament formada impedeix l'arrencada; no s'ha de canviar la clau si hi ha documents autenticats.
 
 Verificació local aïllada: compilació amb el mòdul JDK 21 i execució d'un harness JCA amb vector contrastat amb Python, document vàlid, alteració, llegat, clau incorrecta i absent; totes les comprovacions han passat. S'afegeixen cinc proves JUnit, pendents d'execució amb Maven i Java 25 a Kali. Green HTTP, regressions i revisió/refactor pendents de resultat real. No es declara completat el cicle.
+
+
+### Green real — 21/12/2026
+
+Captures de Kali aportades per Gisela, commit `3ca44a8`: HTTP 200 document original, HTTP 409 document fictici alterat, HTTP 200 després de restaurar, missatge `GREEN: alteració rebutjada amb HTTP 409 i error genèric`, eliminació HTTP 200. Maven: RulesTest 3 i DocumentIntegrityTest 5; total 8, 0 errors, 0 fallades, 0 omissions, BUILD SUCCESS. Es registra el resultat observat, sense atribuir-lo al refactor posterior.
+
+### Refactor i regressió
+
+Extracció de la lectura acotada i verificació criptogràfica a `readVerifiedDocument`: el controlador autoritza l'actor, demana bytes verificats i construeix la resposta; no canvien l'ordre de controls, el límit, l'etiqueta ni el contracte HTTP. Es conserva la prova original. La revisió estàtica no substitueix execució.
+
+Amb backend reiniciat al commit de refactor i `.env` carregat, repetir:
+
+```bash
+python3 scripts/proves-tdd-hmac.py
+python3 scripts/proves-tdd-http.py
+python3 scripts/proves-f2.py
+python3 scripts/proves-f3.py
+mvn -B -f backend/pom.xml test
+```
+
+Resultat del refactor i regressions: pendent d'evidència real. Persistència després de reiniciar amb fitxer i auditoria conservats: prova separada de TF-24 pendent.

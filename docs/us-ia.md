@@ -46,3 +46,10 @@ Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero 
 - Entrada real: captura de Gisela amb el resultat Red del commit `ded1f9d` (sense prompt textual addicional).
 - ChatGPT implementa el control acordat i proposa proves JUnit de vector conegut, bytes alterats, etiqueta/clau errònies i llegat. Conserva la prova HTTP inicial.
 - Verificació aïllada JCA amb JDK 21 correcta; Maven/Java 25 i Green HTTP pendents de Kali. No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: Green observat i refactor
+
+- Entrada real: dues captures de Gisela (sense text addicional). Commit `3ca44a8`, Green HTTP i Maven 8/8 correctes.
+- ChatGPT registra els resultats i separa lectura/verificació de la construcció de resposta HTTP sense canviar la prova. Regressions pendents d'execució a Kali.
+- No es modifica el registre humà de decisions.

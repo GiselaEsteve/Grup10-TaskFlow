@@ -113,15 +113,18 @@ public class Api {
    return one("INSERT INTO files(task_id,author_id,original_name,internal_name,size_bytes,media_type,integrity_tag) VALUES(?,?,?,?,?,?,?) RETURNING id,original_name,size_bytes",t,a.id(),name,internal,bytes.length,media,integrity.tag(bytes));
   }catch(IOException|RuntimeException ex){Files.deleteIfExists(dest);throw ex;}
  }
- @GetMapping("/files/{f}") public ResponseEntity<byte[]> download(@PathVariable long f,HttpServletRequest r)throws IOException{
-  Actor a=actor(r);var data=one("SELECT * FROM files WHERE id=?",f);task(a,number(data,"task_id"));
-  Path dest=filePath((String)data.get("internal_name"));
+ private byte[] readVerifiedDocument(Path dest,String tag){
   byte[] bytes;
   try {
    if(!Files.isRegularFile(dest,LinkOption.NOFOLLOW_LINKS))throw new ResponseStatusException(HttpStatus.CONFLICT);
    try(var input=Files.newInputStream(dest,LinkOption.NOFOLLOW_LINKS)) {bytes=input.readNBytes((int)MAX_FILE_BYTES+1);}
   }catch(IOException ex){throw new ResponseStatusException(HttpStatus.CONFLICT);}
-  if(bytes.length>MAX_FILE_BYTES||!integrity.verifies(bytes,(String)data.get("integrity_tag")))throw new ResponseStatusException(HttpStatus.CONFLICT);
+  if(bytes.length>MAX_FILE_BYTES||!integrity.verifies(bytes,tag))throw new ResponseStatusException(HttpStatus.CONFLICT);
+  return bytes;
+ }
+ @GetMapping("/files/{f}") public ResponseEntity<byte[]> download(@PathVariable long f,HttpServletRequest r)throws IOException{
+  Actor a=actor(r);var data=one("SELECT * FROM files WHERE id=?",f);task(a,number(data,"task_id"));
+  byte[] bytes=readVerifiedDocument(filePath((String)data.get("internal_name")),(String)data.get("integrity_tag"));
   return ResponseEntity.ok().header("Content-Disposition",ContentDisposition.attachment().filename((String)data.get("original_name")).build().toString()).header("X-Content-Type-Options","nosniff").header("Cache-Control","no-store").contentType(MediaType.APPLICATION_OCTET_STREAM).body(bytes);
  }
  @DeleteMapping("/files/{f}") public void delete(@PathVariable long f,HttpServletRequest r)throws IOException{
