@@ -72,3 +72,9 @@ Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero 
 
 - Entrada real: tres captures de Gisela (sense prompt textual addicional) de prepara i verifica a `811bed3`. Les dues fases han passat; captura del reinici encara pendent.
 - ChatGPT registra el resultat i prepara l'alteració/restauració exclusiva de la fixture per comprovar el missatge React. Sintaxi Python correcta, execució real pendent. No es publica cap captura nova ni es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: UI observada i RS05
+
+- Entrada real: tres captures de Gisela sense text addicional; descàrrega original 47 bytes, missatge d'integritat i descàrrega posterior 47 bytes. Build/audit no aportats.
+- ChatGPT implementa limitació local compartida i proposa llindars 300/10 s i 20/30 s; limita l'abast al laboratori. Harness JDK 21 i sintaxi Python correctes, proves HTTP/Maven pendents de Kali. No es modifica el registre humà de decisions.

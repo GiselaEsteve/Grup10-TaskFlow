@@ -58,3 +58,7 @@ Vegeu `docs/proves-f3.md`. Amb entorn de laboratori i backend actiu: `set -a; so
 
 ## Control criptogràfic F4 (validat a Kali; revisió pendent)
 Les noves pujades calculen HMAC-SHA-256 dels bytes amb Java JCA. La clau de 32 bytes en hexadecimal es genera amb `scripts/setup-env.sh` i roman a `.env` local; no es mostra ni es versiona. El backend comprova l'etiqueta abans de retornar els bytes. No és xifrat ni autentica metadades; si es perd o canvia la clau, les etiquetes existents deixen de validar-se. No cal reinicialitzar la base. Proves: `python3 scripts/proves-tdd-hmac.py` amb `.env` carregat i `mvn -B -f backend/pom.xml test`. Vegeu `docs/tdd-f4.md`: Red `ded1f9d`, Green `3ca44a8`, refactor i regressions `a372d8b`, vuit proves Maven correctes. Revisió independent i persistència pendents.
+
+
+## Disponibilitat local (RS05)
+Límits compartits per procés de 300 peticions/10 s i 20 logins/30 s, HTTP 429 amb Retry-After. Són per a laboratori local, no protecció distribuïda, contra DDoS ni per usuari. Vegeu `docs/proves-rs05.md` (validació d'integració pendent).

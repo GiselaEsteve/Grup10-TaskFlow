@@ -1,0 +1,15 @@
+# RS05 — Límit de peticions i disponibilitat local (21/12/2026)
+
+Mancança identificada a la revisió TF-23. S'afegeixen dos pressupostos fixos, en memòria constant per procés, sincronitzats i amb rellotge monotònic:
+- 300 peticions HTTP per 10 segons a tota la instància, abans del controlador.
+- 20 invocacions del controlador de login per 30 segons, abans de CSRF, DB i BCrypt (peticions JSON vàlides sintàcticament).
+- En superar un pressupost: HTTP 429, error genèric, Retry-After en segons i no-store. No s'emmagatzemen IP, usuari ni secrets als comptadors.
+
+Decisió de llindars de l'assistent per a laboratori local, no acord de producció. Finestra fixa permet ràfegues a límits de finestres; un client pot consumir el pressupost compartit. Es reinicia amb el procés; no és límit distribuït ni per client, no mitiga DDoS de xarxa, no evita la saturació de connexions o parseig de cos abans de controlador. L'aplicació segueix escoltant només localhost. En producció caldria límit per origen/identitat, infraestructura i calibratge, fora de l'abast.
+
+Proves: quatre JUnit de límit/finestra, arrodoniment, concurrència i validació. Harness JDK 21 aïllat executat: límit, arrodoniment, recuperació i concurrència correctes. Sintaxi Python correcta. Amb backend acabat de reiniciar, sense altres logins simultanis:
+```bash
+python3 scripts/proves-rs05.py
+mvn -B -f backend/pom.xml test
+```
+Prova HTTP acotada: vint POST de login ficticis sense CSRF (403), petició 21 (429 i Retry-After), altres peticions encara 200, i reobertura després d'esperar la finestra. No verifica contrasenyes ni fa càrrega massiva. El pressupost general usa la mateixa classe provada unitàriament; encara no s'ha executat una saturació general HTTP. Repetir regressions després. Resultat real d'integració pendent de Kali.

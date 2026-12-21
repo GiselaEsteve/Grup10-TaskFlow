@@ -22,3 +22,8 @@ No es dupliquen les funcionalitats implementades de F2/F3 ni s'amplia l'abast fu
 ## Prova manual UI F4
 
 Amb frontend de la branca actual i backend actiu, obrir projecte `Persistencia F4 ...` de la fixture (gestora o membre), seleccionar tasca i descarregar `persistencia.txt`. Ha de descarregar bytes originals. Executar des de l'arrel `python3 scripts/prova-ui-integritat-f4.py altera`; només canvia un byte del TXT fictici identificat per la fixture desada, amb comprovació prèvia dels bytes. Repetir clic a la UI: ha de mostrar `Conflicte de dades o integritat`, sense descàrrega nova. En acabar, executar `python3 scripts/prova-ui-integritat-f4.py restaura` i repetir la descàrrega correcta. No alterar altres fitxers. Sintaxi del script correcta, prova UI real pendent. `npm audit` i `npm run build` també pendents per aquesta branca.
+
+
+### Evidència UI real — 21/12/2026
+
+Tres captures de Gisela: projecte fictici `Persistencia F4 5fba6c8bd38d`, sessió gestora. Primer `persistencia.txt` descarregat (47 bytes), després missatge `Conflicte de dades o integritat`, finalment dues descàrregues originals visibles de 47 bytes cadascuna (inclosa la posterior a restauració). Es constata el recorregut visual; no s'han aportat les sortides de npm audit/build ni les ordres d'alteració/restauració. L'HTTP 409 i la integritat exacta ja estan acreditats per les proves HTTP anteriors. RS05: s'afegeix limitació local, proves i límits a `docs/proves-rs05.md`; execució a Kali pendent.
