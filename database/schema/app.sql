@@ -5,7 +5,4 @@ CREATE TABLE project_members(project_id bigint REFERENCES projects(id), account_
 CREATE TABLE tasks(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,project_id bigint NOT NULL REFERENCES projects(id),assignee_id bigint NOT NULL REFERENCES accounts(id),title text NOT NULL,description text NOT NULL,deadline date NOT NULL,status text NOT NULL DEFAULT 'PENDENT' CHECK(status IN ('PENDENT','EN_PROCES','EN_REVISIO','COMPLETADA')));
 CREATE TABLE comments(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,task_id bigint NOT NULL REFERENCES tasks(id),author_id bigint NOT NULL REFERENCES accounts(id),body text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE files(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,task_id bigint NOT NULL REFERENCES tasks(id),author_id bigint NOT NULL REFERENCES accounts(id),original_name text NOT NULL,internal_name text UNIQUE NOT NULL,size_bytes bigint NOT NULL,media_type text NOT NULL,integrity_tag text NOT NULL);
-GRANT USAGE ON SCHEMA public TO taskflow_app_user;
-GRANT SELECT, INSERT, UPDATE ON accounts, projects, project_members, tasks, comments, files TO taskflow_app_user;
-GRANT DELETE ON files TO taskflow_app_user;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO taskflow_app_user;
+\ir permisos-app.sql
