@@ -27,3 +27,5 @@ El registre complet del prompt i les propostes d'IA de la segona fita es troba a
 
 ## F3 — 21/12/2026
 Prompt real: «vale vamos» (continuació després d'integrar F2 i acordar preparar F3). ChatGPT adapta el ZIP, conserva controls d'identitat i CSRF de F2, prepara fitxers, auditoria, permisos mínims i proves. Proposa límit de 10 fitxers/tasca, marcador provisional PENDENT_F4 i HMAC a valorar per l'equip. Resultats reals de F3 pendents; no es fabrica cap acord ni evidència.
+
+Seguiment F3: Gisela aporta captures reals de permisos, API F3, regressió F2/TDD i JUnit, i recorreguts React. L'assistent registra les 16 captures originals i resultats observats. No es declara verificat npm build/audit F3 ni error React sense evidència.

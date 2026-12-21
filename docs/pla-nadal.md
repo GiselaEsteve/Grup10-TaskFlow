@@ -4,8 +4,8 @@ F1 (prevista 11/12) validada a Kali el 18/12. F2 (prevista 18/12) validada 18/12
 
 - Issues tancades: TF-01, TF-03, TF-05, TF-06, TF-09–11, TF-13–14.
 - TF-02: invitació al professor, identitat Git d'Emma i responsables pendents de confirmar.
-- TF-04, TF-07/08/12: proves complementàries preparades a F3; no tancar fins a execució real.
-- TF-15–18: codi i proves preparats, verificació real a Kali i revisió pendents.
+- TF-04, TF-07/08/12: proves complementàries executades a F3 amb èxit; no tancar fins a integració/revisió.
+- TF-15–18: codi verificat a Kali; pendent error UI, npm audit/build i revisió.
 - TF-19: proposta HMAC a valorar en equip abans d'implementar F4.
 - TF-20: confirmar amb Emma repartiment, riscos, calendari i estat del tauler. No es presumeix acord.
 - F4 TF-21–26: control criptogràfic, cicle TDD real, proves defensives, revisió documental.

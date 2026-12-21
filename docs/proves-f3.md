@@ -18,4 +18,4 @@ F2 integrada a develop amb PR #36, #37 i #35 i evidències reals del 18/12. F3 e
 - HMAC diferit F4: `PENDENT_F4` és un marcador no criptogràfic, no afirmar integritat autenticada. Els fitxers d'aquesta etapa es tractaran explícitament en F4 (rebutjar sense etiqueta vàlida i tornar a pujar els documents ficticis; no signar automàticament bytes antics).
 
 ## Estat real
-Codi preparat i revisió estàtica. Execució HTTP, permisos, JUnit, build, captures i revisió humana F3 pendents. No es declara cap prova F3 superada sense sortida real. El registre de decisions personals `docs/decisions.md` és autoria de l'equip i no es modifica per IA.
+Permisos, HTTP F3/F2, regressió TDD, JUnit i recorreguts React CU01–CU03 executats a Kali amb resultat correcte; vegeu `evidencies/f3-revisio-2026-12-21.md`. Pendent evidència d'error de càrrega a React, sortida npm audit/build F3 i revisió humana. No es declara cap prova F3 superada sense sortida real. El registre de decisions personals `docs/decisions.md` és autoria de l'equip i no es modifica per IA.

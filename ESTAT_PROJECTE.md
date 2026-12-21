@@ -7,7 +7,7 @@ Actualització real: 21/12/2026. Data prevista F1: 11/12/2026. Desviació regist
 | TF-01 | Issue tancada anteriorment; revisió remota actual feta, evidències inicials Kali no reexecutades | #1 |
 | TF-02 | main/develop, issues, fites i PR existents. Accés de les dues confirmat; invitació al professor ajornada, identitat Git d'Emma i responsables pendents | #2 |
 | TF-03 | MVP i traçabilitat revisats i integrats | #31 |
-| TF-04 | Dues bases verificades a Kali; pendent revisar mínim privilegi per operació | #34 |
+| TF-04 | Dues bases verificades a Kali; permisos ajustats i comprovats a F3, pendent integració PR #39 | #34 |
 | TF-05 | Model i DFD editables revisats i integrats | #32 |
 | TF-06 | Circuit verificat a Kali, evidència i Vite 8.4.4 integrats (#38) | #33 |
 
@@ -23,7 +23,7 @@ Les funcionalitats completes del candidat s'integraran a les fites F2–F4. La r
 | TF-09–TF-12 | Projectes, tasques, comentaris i permisos comprovats per API i React; revisió completada; PR integrada | #37 |
 | TF-13, TF-14 | Red, Green, refactor i regressió HTTP/JUnit superats; recorreguts React verificats; revisió completada | #35 |
 
-F1 i F2 integrades a develop. PR #36 fusionada 20/12, #37 i #35 fusionades 21/12. Evidències originals a evidencies/f2-captures. TF-07, TF-08 i TF-12 encara obertes per comprovacions complementàries.
+F1 i F2 integrades a develop. PR #36 fusionada 20/12, #37 i #35 fusionades 21/12. Evidències originals a evidencies/f2-captures. TF-07, TF-08 i TF-12: comprovacions complementàries superades en F3, pendent integració.
 
 ## F3 — 21/12/2026
-TF-15/16 fitxers i React, TF-17 auditoria i permisos ajustats, TF-18 proves, TF-19 proposta criptogràfica i TF-20 revisió del calendari. Candidat preparat; verificació Kali Linux, revisió humana i acord criptogràfic pendents. Vegeu docs/proves-f3.md i docs/pla-nadal.md. No s'ha modificat docs/decisions.md.
+TF-15/16 fitxers i React, TF-17 auditoria i permisos ajustats, TF-18 proves, TF-19 proposta criptogràfica i TF-20 revisió del calendari. Candidat validat a Kali: HTTP F3, regressió F2/TDD, JUnit 3/3, permisos i CU01–CU03 React; pendent captura error UI i npm audit/build, revisió humana i acord criptogràfic. Vegeu docs/proves-f3.md i docs/pla-nadal.md. No s'ha modificat docs/decisions.md.
