@@ -1,5 +1,10 @@
 package cat.taskflow;
 import java.util.*;
+import java.nio.file.*;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.time.LocalDate;
 import jakarta.servlet.http.*;
 import org.springframework.beans.factory.annotation.*;
@@ -10,13 +15,20 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api")
 public class Api {
  private final JdbcTemplate db;
+ private final Path storage;
+ private static final long MAX_FILE_BYTES=5L*1024*1024;
+ private static final int MAX_FILES_PER_TASK=10;
  private final BCryptPasswordEncoder passwords=new BCryptPasswordEncoder(12);
- public Api(@Qualifier("appJdbc") JdbcTemplate db){this.db=db;}
+ public Api(@Qualifier("appJdbc") JdbcTemplate db,@Value("${taskflow.files}") String path) throws IOException {
+  this.db=db;storage=Path.of(path).toAbsolutePath().normalize();Files.createDirectories(storage);
+  Files.setPosixFilePermissions(storage,java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
+ }
  record Actor(long id,String username,String role){}
  private ResponseStatusException deny(){return new ResponseStatusException(HttpStatus.FORBIDDEN,"Operació no autoritzada");}
  private ResponseStatusException bad(){return new ResponseStatusException(HttpStatus.BAD_REQUEST,"Dades no vàlides");}
@@ -65,4 +77,44 @@ public class Api {
  @PatchMapping("/tasks/{t}/status") public void status(@PathVariable long t,@RequestBody Map<String,Object>b,HttpServletRequest r){Actor a=protectedActor(r);var row=task(a,t);String from=(String)row.get("status"),to=text(b,"status",30);if(!Rules.transition(a.role(),a.id()==number(row,"assignee_id"),manager(a,number(row,"project_id")),from,to))throw deny();if(db.update("UPDATE tasks SET status=? WHERE id=? AND status=?",to,t,from)!=1)throw new ResponseStatusException(HttpStatus.CONFLICT);}
  @GetMapping("/tasks/{t}/comments") public List<Map<String,Object>> comments(@PathVariable long t,HttpServletRequest r){task(actor(r),t);return db.queryForList("SELECT c.id,c.body,c.created_at,a.username AS author FROM comments c JOIN accounts a ON a.id=c.author_id WHERE task_id=? ORDER BY c.id",t);}
  @PostMapping("/tasks/{t}/comments") @ResponseStatus(HttpStatus.CREATED) public void comment(@PathVariable long t,@RequestBody Map<String,Object>b,HttpServletRequest r){Actor a=protectedActor(r);task(a,t);db.update("INSERT INTO comments(task_id,author_id,body) VALUES(?,?,?)",t,a.id(),text(b,"body",2000));}
+
+ private Path filePath(String internal){
+  try{if(!UUID.fromString(internal).toString().equals(internal))throw new IllegalArgumentException();}
+  catch(IllegalArgumentException ex){throw new ResponseStatusException(HttpStatus.CONFLICT);}
+  return storage.resolve(internal);
+ }
+ @GetMapping("/tasks/{t}/files") public List<Map<String,Object>> files(@PathVariable long t,HttpServletRequest r){task(actor(r),t);return db.queryForList("SELECT id,original_name,size_bytes,media_type,author_id FROM files WHERE task_id=? ORDER BY id",t);}
+ @PostMapping("/tasks/{t}/files") @ResponseStatus(HttpStatus.CREATED) public synchronized Map<String,Object> upload(@PathVariable long t,@RequestParam("file") MultipartFile file,HttpServletRequest r)throws IOException{
+  Actor a=protectedActor(r);task(a,t);
+  if(file.isEmpty())throw bad();
+  if(file.getSize()>MAX_FILE_BYTES)throw new ResponseStatusException(HttpStatusCode.valueOf(413));
+  if(db.queryForObject("SELECT count(*) FROM files WHERE task_id=?",Long.class,t)>=MAX_FILES_PER_TASK)throw bad();
+  String name=file.getOriginalFilename();
+  if(name==null||!name.matches("[a-zA-Z0-9 _.-]{1,120}")||name.startsWith("."))throw bad();
+  byte[] bytes=file.getBytes();String media;
+  if(name.toLowerCase(Locale.ROOT).endsWith(".pdf")&&bytes.length>=5&&new String(bytes,0,5,StandardCharsets.US_ASCII).equals("%PDF-"))media="application/pdf";
+  else if(name.toLowerCase(Locale.ROOT).endsWith(".txt")){
+   try{String content=StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();if(content.indexOf(0)>=0)throw bad();}
+   catch(CharacterCodingException ex){throw bad();}media="text/plain";
+  }else throw bad();
+  String internal=UUID.randomUUID().toString();Path dest=filePath(internal);
+  Files.createFile(dest,java.nio.file.attribute.PosixFilePermissions.asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")));
+  try{
+   Files.write(dest,bytes,StandardOpenOption.WRITE);
+   return one("INSERT INTO files(task_id,author_id,original_name,internal_name,size_bytes,media_type,integrity_tag) VALUES(?,?,?,?,?,?,?) RETURNING id,original_name,size_bytes",t,a.id(),name,internal,bytes.length,media,"PENDENT_F4");
+  }catch(IOException|RuntimeException ex){Files.deleteIfExists(dest);throw ex;}
+ }
+ @GetMapping("/files/{f}") public ResponseEntity<byte[]> download(@PathVariable long f,HttpServletRequest r)throws IOException{
+  Actor a=actor(r);var data=one("SELECT * FROM files WHERE id=?",f);task(a,number(data,"task_id"));
+  Path dest=filePath((String)data.get("internal_name"));
+  if(!Files.isRegularFile(dest,LinkOption.NOFOLLOW_LINKS)||Files.size(dest)>MAX_FILE_BYTES)throw new ResponseStatusException(HttpStatus.CONFLICT);
+  byte[] bytes=Files.readAllBytes(dest);
+  return ResponseEntity.ok().header("Content-Disposition",ContentDisposition.attachment().filename((String)data.get("original_name")).build().toString()).header("X-Content-Type-Options","nosniff").header("Cache-Control","no-store").contentType(MediaType.APPLICATION_OCTET_STREAM).body(bytes);
+ }
+ @DeleteMapping("/files/{f}") public void delete(@PathVariable long f,HttpServletRequest r)throws IOException{
+  Actor a=protectedActor(r);var data=one("SELECT * FROM files WHERE id=?",f);var t=task(a,number(data,"task_id"));
+  if(a.id()!=number(data,"author_id")&&!manager(a,number(t,"project_id")))throw deny();
+  if(db.update("DELETE FROM files WHERE id=?",f)!=1)throw new ResponseStatusException(HttpStatus.CONFLICT);
+  Files.deleteIfExists(filePath((String)data.get("internal_name")));
+ }
 }
