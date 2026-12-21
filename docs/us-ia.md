@@ -84,3 +84,9 @@ Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero 
 
 - Entrada real: dues captures de Gisela sense text addicional; 429 amb Retry-After 30 s i recuperació, Maven 12/12. SHA no visible a les captures.
 - ChatGPT registra el resultat i indica repetir regressions, build i persistència amb evidència del reinici; no s'afirma saturació general HTTP. No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: verificació final TF-23/24
+
+- Entrada real: vuit captures de Gisela, sense text addicional. `56c13b9`: npm audit/build, reinici PostgreSQL, persistència, HMAC, TDD HTTP, regressions F2/F3 i Maven 12/12 correctes.
+- ChatGPT registra evidències textuals i prepara PR #43 per revisió; no publica captures noves ni modifica `docs/decisions.md`. La reproducció independent es manté pendent.

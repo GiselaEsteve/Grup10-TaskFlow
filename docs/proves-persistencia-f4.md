@@ -12,3 +12,8 @@ Resultats esperats: APP correcte, fitxer HTTP 200 amb bytes exactes, auditoria a
 ## Resultats observats — 21/12/2026
 
 Tres captures de Kali de Gisela al commit `811bed3`: fase prepara, projecte/tasca 11, HTTP 201 en creacions i HTTP 200 en estat/eliminació, APP i document originals correctes, dos esdeveniments d'auditoria identificats, missatge PREPARAT. Fase verifica: noves sessions, consultes HTTP 200, projecte/pertinença/tasca/termini/estat/comentari/metadades correctes, descàrrega HTTP 200 amb bytes exactes i eliminació anterior conservada, els mateixos dos esdeveniments amb IDs, dates, actor, recurs i UUID; missatge PERSISTENCIA F4. La captura de reinici de PostgreSQL/backend encara no s'ha aportat; es constata la conservació entre les dues execucions, no es afirma reinici independentment acreditat fins a la seva evidència. Fixture conservada per prova UI.
+
+
+## Confirmació del reinici — 21/12/2026
+
+Captura aportada: `docker compose restart db` indica contenidor Started i `pg_isready` accepting connections. Execució posterior de verifica amb SHA `56c13b9`: noves sessions HTTP 200, projecte 11 i tasca 11 conservats, metadades i bytes exactes, eliminació anterior conservada, els mateixos dos esdeveniments d'auditoria amb IDs, dates, actor, recurs i UUID; PERSISTENCIA F4. Queda acreditada la conservació després del reinici real del contenidor PostgreSQL. No s'ha aportat captura del log d'arrencada Spring Boot però l'API funciona després del reinici SQL. No és prova de recuperació de backup.

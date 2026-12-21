@@ -32,3 +32,8 @@ Tres captures de Gisela: projecte fictici `Persistencia F4 5fba6c8bd38d`, sessi�
 ### RS05 — prova real
 
 Kali 21/12/2026: vint peticions login HTTP 403, número 21 HTTP 429/Retry-After 30 s, altres peticions HTTP 200, recuperació i 12 proves Maven correctes. La limitació local implementada queda acreditada en aquest abast; no és garantia de disponibilitat absoluta. Regresió final, npm audit/build i evidència visual de reinici pendents.
+
+
+### Verificació final — 21/12/2026
+
+Al commit `56c13b9`, npm audit indica 0 vulnerabilitats detectades i Vite 8.4.4 compila 15 mòduls correctament (658 ms). Reinici PostgreSQL observat, persistència de negoci/auditoria/fitxer acreditada. Regresió HMAC (409), TDD HTTP (401), F2/F3 completades i Maven 12/12. Es considera el MVP verificat tècnicament al laboratori de Gisela en l'abast R01–R07; revisió d'Emma, integració i reproducció independent pendents. HTTPS no desplegat, RS05 és local i la saturació general no s'ha provat per HTTP.
