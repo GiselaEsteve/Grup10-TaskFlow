@@ -44,4 +44,9 @@ python3 scripts/proves-f3.py
 mvn -B -f backend/pom.xml test
 ```
 
-Resultat del refactor i regressions: pendent d'evidència real. Persistència després de reiniciar amb fitxer i auditoria conservats: prova separada de TF-24 pendent.
+Resultat real del refactor i regressions (21/12/2026, sis captures aportades per Gisela): commit `a372d8b`. TDD HMAC: HTTP 200 originals, HTTP 409 alteració, HTTP 200 restauració, eliminació HTTP 200 i missatge GREEN. TDD HTTP: PATCH de comptes sense sessió HTTP 401 esperat. F2: `Proves HTTP completades`, incloent 401/403 esperats, recorregut i transicions. F3: `Proves F3 completades; metadades, permisos, fitxers, límits i auditoria verificats`, incloent 400/413, denegacions 401/403, URL del directori privat 404. Maven: RulesTest 3/3, DocumentIntegrityTest 5/5, total 8, 0 errors, 0 fallades, 0 omissions, BUILD SUCCESS. Cicle Red/Green/Refactor acreditat tècnicament al laboratori de Gisela. Revisió independent d'Emma i integració pendents. Persistència després de reiniciar amb fitxer i auditoria conservats: prova separada de TF-24 pendent.
+
+
+### Revisió de secrets i límits
+
+Revisió dels fitxers canviats entre `develop` (`acd3b16`) i `a372d8b`: cap `.env` ni clau real inclosos; `.gitignore` exclou `.env`, `.env.*` excepte exemple buit, fitxers de clau i `storage/`. Les claus constants dels tests són vectors públics ficticis. Aquesta revisió cobreix els canvis de la PR, no una auditoria exhaustiva de tot l'historial. La prova de persistència i revisió global resta a TF-24/TF-26.

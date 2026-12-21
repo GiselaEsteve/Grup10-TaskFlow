@@ -53,3 +53,10 @@ Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero 
 - Entrada real: dues captures de Gisela (sense text addicional). Commit `3ca44a8`, Green HTTP i Maven 8/8 correctes.
 - ChatGPT registra els resultats i separa lectura/verificació de la construcció de resposta HTTP sense canviar la prova. Regressions pendents d'execució a Kali.
 - No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: regressions després del refactor
+
+- Entrada real: sis captures de Gisela sense text addicional, commit `a372d8b`.
+- Resultats observats: Green HMAC, HTTP TDD inicial, F2 i F3 completades, Maven 8/8. ChatGPT documenta els resultats i prepara la PR per revisió humana. Les captures noves no s'adjunten al repositori en aquest canvi.
+- Revisió del diff i exclusions de secrets; no és auditoria exhaustiva de l'historial. No es modifica el registre humà de decisions.
