@@ -39,3 +39,10 @@ Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero 
 - Eina: ChatGPT amb GitHub i entorn Linux de revisió.
 - Proposta: prova HTTP sobre un TXT fictici alterat mantenint la mida; control positiu, restauració i eliminació. HMAC encara no implementat per preservar el cicle TDD.
 - Verificació: sintaxi Python correcta; execució real a Kali pendent. No s'ha modificat `docs/decisions.md`.
+
+
+## F4 — 21/12/2026: Red observat i preparació Green
+
+- Entrada real: captura de Gisela amb el resultat Red del commit `ded1f9d` (sense prompt textual addicional).
+- ChatGPT implementa el control acordat i proposa proves JUnit de vector conegut, bytes alterats, etiqueta/clau errònies i llegat. Conserva la prova HTTP inicial.
+- Verificació aïllada JCA amb JDK 21 correcta; Maven/Java 25 i Green HTTP pendents de Kali. No es modifica el registre humà de decisions.

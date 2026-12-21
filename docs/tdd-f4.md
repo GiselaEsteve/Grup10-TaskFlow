@@ -17,8 +17,10 @@ python3 scripts/proves-tdd-hmac.py
 ```
 
 - Resultat previst abans d'implementar: HTTP 200 amb bytes alterats, error RED i codi de sortida no zero.
-- Resultat real: pendent d'execució a Kali. S'ha comprovat la sintaxi Python, no el comportament del servidor.
+- Resultat real (21/12/2026, captura aportada per Gisela): commit `ded1f9d`; login i preparació correctes, pujada HTTP 201, descàrrega original HTTP 200, descàrrega alterada HTTP 200 (esperat 409), restauració HTTP 200, eliminació HTTP 200. `AssertionError: RED: el servidor lliura bytes alterats sense detectar-los`. Red confirmat abans del canvi.
 
 ## Green i Refactor
 
-Pendents del resultat Red. S'implementarà HMAC-SHA-256 amb JCA, clau externa i comparació segura abans de servir bytes. Es tornarà a executar la mateixa prova i les regressions F2/F3. Es documentaran els resultats reals, commits i revisió, sense anticipar-ne l'èxit.
+Canvi preparat després de Red: classe `DocumentIntegrity`, HMAC-SHA-256 amb Java JCA, clau de 32 bytes codificada en 64 caràcters hexadecimals a `TASKFLOW_HMAC_KEY` (ja generada per setup-env.sh), comparació `MessageDigest.isEqual`, verificació abans de lliurar els mateixos bytes. No s'ha modificat la prova Red. Fitxers antics amb `PENDENT_F4` es rebutgen amb HTTP 409; no es signen retroactivament. Cal tornar a pujar els documents ficticis si escau. Clau absent o incorrectament formada impedeix l'arrencada; no s'ha de canviar la clau si hi ha documents autenticats.
+
+Verificació local aïllada: compilació amb el mòdul JDK 21 i execució d'un harness JCA amb vector contrastat amb Python, document vàlid, alteració, llegat, clau incorrecta i absent; totes les comprovacions han passat. S'afegeixen cinc proves JUnit, pendents d'execució amb Maven i Java 25 a Kali. Green HTTP, regressions i revisió/refactor pendents de resultat real. No es declara completat el cicle.
