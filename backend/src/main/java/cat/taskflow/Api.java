@@ -20,13 +20,13 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api")
 public class Api {
- private final JdbcTemplate db;
+ private final JdbcTemplate db,audit;
  private final Path storage;
  private static final long MAX_FILE_BYTES=5L*1024*1024;
  private static final int MAX_FILES_PER_TASK=10;
  private final BCryptPasswordEncoder passwords=new BCryptPasswordEncoder(12);
- public Api(@Qualifier("appJdbc") JdbcTemplate db,@Value("${taskflow.files}") String path) throws IOException {
-  this.db=db;storage=Path.of(path).toAbsolutePath().normalize();Files.createDirectories(storage);
+ public Api(@Qualifier("appJdbc") JdbcTemplate db,@Qualifier("auditJdbc") JdbcTemplate audit,@Value("${taskflow.files}") String path) throws IOException {
+  this.db=db;this.audit=audit;storage=Path.of(path).toAbsolutePath().normalize();Files.createDirectories(storage);
   Files.setPosixFilePermissions(storage,java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
  }
  record Actor(long id,String username,String role){}
@@ -50,6 +50,12 @@ public class Api {
  private boolean member(Actor a,long p){return "MEMBER".equals(a.role())&&Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM project_members WHERE project_id=? AND account_id=?)",Boolean.class,p,a.id()));}
  private void access(Actor a,long p){if(!manager(a,p)&&!member(a,p))throw deny();}
  private Map<String,Object> task(Actor a,long t){var row=one("SELECT * FROM tasks WHERE id=?",t);access(a,number(row,"project_id"));return row;}
+ private void event(HttpServletRequest request,String action,String result,Long actorId,Long resourceId){
+  Object prior=request.getAttribute("taskflow.requestId");
+  UUID requestId=prior instanceof UUID u?u:UUID.randomUUID();
+  request.setAttribute("taskflow.requestId",requestId);
+  audit.update("INSERT INTO audit_events(action,result,request_id,actor_id,resource_id) VALUES (?,?,?,?,?)",action,result,requestId,actorId,resourceId);
+ }
  @Bean ApplicationRunner seed(@Value("${TASKFLOW_DEMO_PASSWORD:}") String pw){return args->{
   if(pw.isBlank())return;if(pw.length()<14||pw.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72)throw new IllegalArgumentException("Demo password length");
   for(String[] pair:new String[][]{{"admin","ADMIN"},{"gestora","MANAGER"},{"membre","MEMBER"},{"membre2","MEMBER"}})
@@ -60,6 +66,7 @@ public class Api {
   guard(r);String user=text(b,"username",80); if(!(b.get("password") instanceof String pw)||pw.isEmpty()||pw.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72)throw bad();
   var rows=db.queryForList("SELECT id,username,password_hash,role,active FROM accounts WHERE username=?",user);
   if(rows.isEmpty()||!Boolean.TRUE.equals(rows.getFirst().get("active"))||!passwords.matches(pw,(String)rows.getFirst().get("password_hash"))){
+   event(r,"LOGIN","FAILED",rows.isEmpty()?null:number(rows.getFirst(),"id"),null);
    throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
   }
   var row=rows.getFirst();var a=new Actor(number(row,"id"),user,(String)row.get("role"));r.changeSessionId();r.getSession().setAttribute("actor",a.id());r.getSession().setAttribute("csrf",UUID.randomUUID().toString());return a;
@@ -74,7 +81,7 @@ public class Api {
  @GetMapping("/projects/{p}/members") public List<Map<String,Object>> projectMembers(@PathVariable long p,HttpServletRequest r){Actor a=actor(r);if(!manager(a,p))throw deny();return db.queryForList("SELECT a.id,a.username FROM accounts a JOIN project_members m ON m.account_id=a.id WHERE m.project_id=? AND a.active ORDER BY a.username",p);}
  @GetMapping("/projects/{p}/tasks") public List<Map<String,Object>> tasks(@PathVariable long p,HttpServletRequest r){Actor a=actor(r);access(a,p);return db.queryForList("SELECT t.*, a.username AS assignee FROM tasks t JOIN accounts a ON a.id=t.assignee_id WHERE t.project_id=? ORDER BY t.id",p);}
  @PostMapping("/projects/{p}/tasks") @ResponseStatus(HttpStatus.CREATED) public Map<String,Object> createTask(@PathVariable long p,@RequestBody Map<String,Object> b,HttpServletRequest r){Actor a=protectedActor(r);if(!manager(a,p))throw deny();long assignee=id(b,"assigneeId");if(!Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM project_members m JOIN accounts a ON a.id=m.account_id WHERE m.project_id=? AND m.account_id=? AND a.active)",Boolean.class,p,assignee)))throw bad();LocalDate deadline;try{deadline=LocalDate.parse(text(b,"deadline",10));}catch(java.time.DateTimeException e){throw bad();}return one("INSERT INTO tasks(project_id,assignee_id,title,description,deadline) VALUES(?,?,?,?,?) RETURNING *",p,assignee,text(b,"title",160),text(b,"description",4000),deadline);}
- @PatchMapping("/tasks/{t}/status") public void status(@PathVariable long t,@RequestBody Map<String,Object>b,HttpServletRequest r){Actor a=protectedActor(r);var row=task(a,t);String from=(String)row.get("status"),to=text(b,"status",30);if(!Rules.transition(a.role(),a.id()==number(row,"assignee_id"),manager(a,number(row,"project_id")),from,to))throw deny();if(db.update("UPDATE tasks SET status=? WHERE id=? AND status=?",to,t,from)!=1)throw new ResponseStatusException(HttpStatus.CONFLICT);}
+ @PatchMapping("/tasks/{t}/status") public void status(@PathVariable long t,@RequestBody Map<String,Object>b,HttpServletRequest r){Actor a=protectedActor(r);var row=task(a,t);String from=(String)row.get("status"),to=text(b,"status",30);if(!Rules.transition(a.role(),a.id()==number(row,"assignee_id"),manager(a,number(row,"project_id")),from,to))throw deny();if(db.update("UPDATE tasks SET status=? WHERE id=? AND status=?",to,t,from)!=1)throw new ResponseStatusException(HttpStatus.CONFLICT);event(r,"TASK_STATUS","SUCCESS",a.id(),t);}
  @GetMapping("/tasks/{t}/comments") public List<Map<String,Object>> comments(@PathVariable long t,HttpServletRequest r){task(actor(r),t);return db.queryForList("SELECT c.id,c.body,c.created_at,a.username AS author FROM comments c JOIN accounts a ON a.id=c.author_id WHERE task_id=? ORDER BY c.id",t);}
  @PostMapping("/tasks/{t}/comments") @ResponseStatus(HttpStatus.CREATED) public void comment(@PathVariable long t,@RequestBody Map<String,Object>b,HttpServletRequest r){Actor a=protectedActor(r);task(a,t);db.update("INSERT INTO comments(task_id,author_id,body) VALUES(?,?,?)",t,a.id(),text(b,"body",2000));}
 
@@ -116,5 +123,6 @@ public class Api {
   if(a.id()!=number(data,"author_id")&&!manager(a,number(t,"project_id")))throw deny();
   if(db.update("DELETE FROM files WHERE id=?",f)!=1)throw new ResponseStatusException(HttpStatus.CONFLICT);
   Files.deleteIfExists(filePath((String)data.get("internal_name")));
+  event(r,"FILE_DELETE","SUCCESS",a.id(),f);
  }
 }

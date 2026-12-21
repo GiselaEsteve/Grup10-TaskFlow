@@ -49,3 +49,6 @@ Les proves creen projectes ficticis nous, comproven els permisos i l'estat i des
 
 ## Documents F3
 PDF/TXT fins a 5 MiB i 10 per tasca (límit serialitzat en la instància local), emmagatzematge privat `storage/` amb noms UUID, permisos Linux 0700 directori i 0600 fitxer. No publicar fitxers reals. L'API comprova sessió, pertinença i CSRF en mutacions. HMAC encara no implementat: `integrity_tag` conté el marcador `PENDENT_F4`, no és una etiqueta criptogràfica; els fitxers de laboratori d’aquesta fita no s’han de considerar autenticats criptogràficament. Les comprovacions reals F3 resten pendents.
+
+## Registre i permisos F3
+En una base de laboratori existent, amb PostgreSQL actiu, executar `bash scripts/permisos-f3.sh` abans de les proves. No elimina dades. En un clon net, la inicialització aplica els mateixos permisos. Registre intern separat amb INSERT únicament; s'inclouen login fallit, canvi d'estat i eliminació. Les dues bases i el fitxer són recursos independents: no hi ha transacció distribuïda, de manera que una fallada posterior pot deixar una operació de negoci sense registre o un fitxer orfe; no s'afirma atomicitat.
