@@ -52,3 +52,6 @@ PDF/TXT fins a 5 MiB i 10 per tasca (límit serialitzat en la instància local),
 
 ## Registre i permisos F3
 En una base de laboratori existent, amb PostgreSQL actiu, executar `bash scripts/permisos-f3.sh` abans de les proves. No elimina dades. En un clon net, la inicialització aplica els mateixos permisos. Registre intern separat amb INSERT únicament; s'inclouen login fallit, canvi d'estat i eliminació. Les dues bases i el fitxer són recursos independents: no hi ha transacció distribuïda, de manera que una fallada posterior pot deixar una operació de negoci sense registre o un fitxer orfe; no s'afirma atomicitat.
+
+## Proves F3 (pendents d'execució real)
+Vegeu `docs/proves-f3.md`. Amb entorn de laboratori i backend actiu: `set -a; source .env; set +a; python3 scripts/proves-f3.py`. El script utilitza Docker Compose per comprovar les metadades i l'auditoria amb l'administrador SQL local, no amb un usuari de negoci. No inclou secrets a les sortides. Les proves creen dades fictícies. Proposta de control F4 a `docs/proposta-criptografia-f4.md`, pendent de confirmació de l'equip.
