@@ -78,3 +78,9 @@ Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero 
 
 - Entrada real: tres captures de Gisela sense text addicional; descàrrega original 47 bytes, missatge d'integritat i descàrrega posterior 47 bytes. Build/audit no aportats.
 - ChatGPT implementa limitació local compartida i proposa llindars 300/10 s i 20/30 s; limita l'abast al laboratori. Harness JDK 21 i sintaxi Python correctes, proves HTTP/Maven pendents de Kali. No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: RS05 observat
+
+- Entrada real: dues captures de Gisela sense text addicional; 429 amb Retry-After 30 s i recuperació, Maven 12/12. SHA no visible a les captures.
+- ChatGPT registra el resultat i indica repetir regressions, build i persistència amb evidència del reinici; no s'afirma saturació general HTTP. No es modifica el registre humà de decisions.

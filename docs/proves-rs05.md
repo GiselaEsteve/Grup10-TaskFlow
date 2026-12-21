@@ -13,3 +13,8 @@ python3 scripts/proves-rs05.py
 mvn -B -f backend/pom.xml test
 ```
 Prova HTTP acotada: vint POST de login ficticis sense CSRF (403), petició 21 (429 i Retry-After), altres peticions encara 200, i reobertura després d'esperar la finestra. No verifica contrasenyes ni fa càrrega massiva. El pressupost general usa la mateixa classe provada unitàriament; encara no s'ha executat una saturació general HTTP. Repetir regressions després. Resultat real d'integració pendent de Kali.
+
+
+## Resultats observats a Kali — 21/12/2026
+
+Dues captures de Gisela, execució de `python3 scripts/proves-rs05.py` i `mvn -B -f backend/pom.xml test` amb el codi RS05 preparat a `b58a1a4` (el SHA no apareix a les captures). Sessió HTTP 200; vint peticions de login fictícies sense CSRF HTTP 403; petició 21 HTTP 429 amb Retry-After 30 s; altres peticions HTTP 200; després de la finestra HTTP 403, missatge RS05 LIMIT LOGIN I RECUPERACIO VERIFICATS. Maven: RulesTest 3, DocumentIntegrityTest 5, RequestBudgetTest 4; total 12, 0 errors, 0 fallades, 0 omissions, BUILD SUCCESS. Límits generals verificats al component de pressupost en proves unitàries; no s'ha provocat saturació general HTTP. Regressions F2/F3/HMAC a repetir en el commit final amb SHA visible.

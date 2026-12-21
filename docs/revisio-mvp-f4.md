@@ -27,3 +27,8 @@ Amb frontend de la branca actual i backend actiu, obrir projecte `Persistencia F
 ### Evidència UI real — 21/12/2026
 
 Tres captures de Gisela: projecte fictici `Persistencia F4 5fba6c8bd38d`, sessió gestora. Primer `persistencia.txt` descarregat (47 bytes), després missatge `Conflicte de dades o integritat`, finalment dues descàrregues originals visibles de 47 bytes cadascuna (inclosa la posterior a restauració). Es constata el recorregut visual; no s'han aportat les sortides de npm audit/build ni les ordres d'alteració/restauració. L'HTTP 409 i la integritat exacta ja estan acreditats per les proves HTTP anteriors. RS05: s'afegeix limitació local, proves i límits a `docs/proves-rs05.md`; execució a Kali pendent.
+
+
+### RS05 — prova real
+
+Kali 21/12/2026: vint peticions login HTTP 403, número 21 HTTP 429/Retry-After 30 s, altres peticions HTTP 200, recuperació i 12 proves Maven correctes. La limitació local implementada queda acreditada en aquest abast; no és garantia de disponibilitat absoluta. Regresió final, npm audit/build i evidència visual de reinici pendents.

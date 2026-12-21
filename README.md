@@ -61,4 +61,4 @@ Les noves pujades calculen HMAC-SHA-256 dels bytes amb Java JCA. La clau de 32 b
 
 
 ## Disponibilitat local (RS05)
-Límits compartits per procés de 300 peticions/10 s i 20 logins/30 s, HTTP 429 amb Retry-After. Són per a laboratori local, no protecció distribuïda, contra DDoS ni per usuari. Vegeu `docs/proves-rs05.md` (validació d'integració pendent).
+Límits compartits per procés de 300 peticions/10 s i 20 logins/30 s, HTTP 429 amb Retry-After. Són per a laboratori local, no protecció distribuïda, contra DDoS ni per usuari. Vegeu `docs/proves-rs05.md`: login HTTP 429 i recuperació, Maven 12/12 observats a Kali el 21/12/2026; regressió final pendent.
