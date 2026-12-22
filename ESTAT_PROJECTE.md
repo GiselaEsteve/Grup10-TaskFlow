@@ -1,29 +1,17 @@
-# Estat actual del projecte TaskFlow – AA1.2
+# Estat actual del projecte TaskFlow — AA1.2
+Actualització 21/12/2026 · Equip: Gisela Esteve i Emma Rosendo · Kali Linux / VS Code.
 
-Actualització real: 21/12/2026. Data prevista F1: 11/12/2026. Desviació registrada: la integració s'ha preparat el 18/12/2026 a partir del ZIP de referència de l'equip.
-
-| Issue | Estat constatat | Referència |
+| Fita | Data prevista / evidència | Estat constatat |
 |---|---|---|
-| TF-01 | Issue tancada anteriorment; revisió remota actual feta, evidències inicials Kali no reexecutades | #1 |
-| TF-02 | main/develop, issues, fites i PR existents. Accés de les dues confirmat; invitació al professor ajornada, identitat Git d'Emma i responsables pendents | #2 |
-| TF-03 | MVP i traçabilitat revisats i integrats | #31 |
-| TF-04 | Dues bases verificades a Kali; permisos ajustats i comprovats a F3, pendent integració PR #39 | #34 |
-| TF-05 | Model i DFD editables revisats i integrats | #32 |
-| TF-06 | Circuit verificat a Kali, evidència i Vite 8.4.4 integrats (#38) | #33 |
+| F1 | 11/12; validació 18/12 | Integrada; desviació registrada |
+| F2 | 18/12; proves 18/12; integració 20–21/12 | Integrada (#35–37) |
+| F3 | 23/12; validació 21/12 | Integrada (#39–41); develop acd3b16 |
+| F4 TF-21/22 | Red ded1f9d, Green 3ca44a8, refactor a372d8b | Tècnicament verificat, PR #42 pendent |
+| F4 TF-23/24 | 56c13b9, 21/12; MVP, persistència, RS05, regressions i Maven 12/12 | Tècnicament verificat, PR #43 pendent; depèn de #42 |
+| F4 TF-25/26 | Documentació i matriu de vint indicadors | Candidata en revisió, manca evidència humana/reproducció |
+| F5 TF-27–29 | Versió estable 30/12 | Pendent build, segon Linux, release |
+| F6 TF-30 | 04/01/2027 23:59 | Pendent lliurament campus |
 
-Equip: Gisela Esteve i Emma Rosendo. Entorn previst: Kali Linux i Visual Studio Code. Les aportacions d'IA i verificacions queden registrades a docs/us-ia.md i evidencies/f1-revisio-2026-12-18.md. No s'atribueixen proves ni aportacions individuals no acreditades.
+Issues #1–20 tancades; #21–26 romanen obertes fins a revisió i integració. No es canvien fites per simular compliment. La invitació al professor ha estat confirmada verbalment per Gisela; accés efectiu final pendent de comprovació. GitHub registra aprovacions del compte erosnij a #31, #32, #33, #34, #35, #36, #37, #39, #40 i #41; no s'atribueix autoria de codi ni execució en altra màquina a partir d'aquest fet. #42/#43 encara sense aprovacions.
 
-Les funcionalitats completes del candidat s'integraran a les fites F2–F4. La release v1.0.0-aa1.2 es prepararà a F5. No s'ha modificat docs/decisions.md.
-
-## F2 — 18/12/2026
-
-| Issues | Estat | PR |
-|---|---|---|
-| TF-07, TF-08 | Autenticació i comptes comprovats per API i React; revisió completada; PR integrada | #36 |
-| TF-09–TF-12 | Projectes, tasques, comentaris i permisos comprovats per API i React; revisió completada; PR integrada | #37 |
-| TF-13, TF-14 | Red, Green, refactor i regressió HTTP/JUnit superats; recorreguts React verificats; revisió completada | #35 |
-
-F1 i F2 integrades a develop. PR #36 fusionada 20/12, #37 i #35 fusionades 21/12. Evidències originals a evidencies/f2-captures. TF-07, TF-08 i TF-12: comprovacions complementàries superades en F3, pendent integració.
-
-## F3 — 21/12/2026
-TF-15/16 fitxers i React, TF-17 auditoria i permisos ajustats, TF-18 proves, TF-19 proposta criptogràfica i TF-20 revisió del calendari. Candidat validat a Kali: HTTP F3, regressió F2/TDD, JUnit 3/3, permisos i CU01–CU03 React; npm audit (0 vulnerabilitats detectades), build Vite 8.4.4 i rebuig de TXT buit en React verificats. Pendent revisió humana, acord criptogràfic i confirmació del repartiment. Vegeu docs/proves-f3.md i docs/pla-nadal.md. No s'ha modificat docs/decisions.md.
+Vegeu evidencies/f4-validacio-2026-12-21.md, docs/rubrica-aa12.md i docs/riscos-pendents.md. No s'ha creat ni modificat docs/decisions.md.

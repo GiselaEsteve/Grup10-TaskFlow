@@ -12,3 +12,6 @@ F1 (prevista 11/12) validada a Kali el 18/12. F2 (prevista 18/12) validada 18/12
 - F5 TF-27–29: build i clon independent en Linux, release. F6 TF-30: lliurament campus.
 
 Proposta de responsabilitats: Gisela coordina validació Kali i integració; Emma revisa PR i participa en la decisió criptogràfica i reproducció independent. Pendent acord real de les dues integrants. Revisar el tauler GitHub Projects amb les issues i fites; no es declara verificat el seu estat visual.
+
+## Actualització posterior (21/12/2026)
+Aquest apartat substitueix els estats provisionals anteriors: F1–F3 integrades (develop acd3b16), issues 1–20 tancades. TF-21–24 tècnicament verificades (PR #42/#43 pendents); TF-25/26 en documentació i revisió. Controls i regressions acreditats a 56c13b9. No s'ha confirmat independentment accés del professor, ni reproducció en altra màquina. El quadre vigent és ESTAT_PROJECTE.md; els riscos oberts a docs/riscos-pendents.md. 

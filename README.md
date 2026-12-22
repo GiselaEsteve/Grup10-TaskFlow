@@ -1,7 +1,7 @@
-# TaskFlow · AA1.2 — Fita F3
+# TaskFlow · AA1.2 — Candidata F4
 **Equip:** Gisela Esteve i Emma Rosendo · ENTI-UB
 
-Basant-se en `TaskFlow_AA1.2_Codi(2).zip`, F2 integra autenticació local, comptes, projectes, tasques, comentaris i permisos. F3 incorpora documents i el registre intern (en PR successives); F4 completarà el control criptogràfic i proves. F1 està integrada a develop; la validació real a Kali es conserva a `evidencies/f1-validacio-kali-2026-12-18.md`.
+TaskFlow és un portal React per gestionar projectes, tasques, comentaris i documents. F1–F3 integrades a `develop` (`acd3b16`); F4 candidata amb HMAC, persistència i limitació local, pendent de revisió i integració. Encara no és la release final.
 
 ## Entorn
 Kali Linux, Visual Studio Code, Git, Java 25, Maven 3.9.x, Node.js 24, npm, Docker Compose, OpenSSL, Python 3 i curl. Versions del projecte: Spring Boot 4.1.1, React 19.3.0, Vite 8.4.4, PostgreSQL 18.6. Entorn i recorreguts F2 verificats a Kali; vegeu `evidencies/f2-revisio-2026-12-18.md`.
@@ -12,7 +12,8 @@ Des de la terminal integrada de Visual Studio Code:
 bash scripts/setup-env.sh
 docker compose up -d db
 docker compose ps
-(cd frontend && npm ci)
+docker compose exec db pg_isready -U postgres
+(cd frontend && npm ci && npm audit && npm run build)
 ```
 No eliminar volums amb dades. No publicar `.env` ni credencials. L'endpoint temporal de F1 s'ha retirat; les instruccions originals es conserven a `docs/f1-execucio.md`.
 
@@ -28,7 +29,7 @@ npm run dev
 Obrir http://127.0.0.1:5173. L'API usa el port 3001. Comptes ficticis: admin, gestora, membre; membre2 només per a proves defensives. La contrasenya és TASKFLOW_DEMO_PASSWORD del fitxer local .env. Si una base existent té hashes diferents, recuperar la contrasenya local corresponent o utilitzar un entorn de proves net, sense destruir dades.
 
 ## Validació F2
-Contracte REST, recorreguts HTTP, proves unitàries, TDD i recorreguts React verificats a Kali amb registres ficticis. Revisió humana pendent.
+Contracte REST, recorreguts HTTP, proves unitàries, TDD i recorreguts React verificats a Kali amb registres ficticis. Integrat a develop.
 
 ## Comprovacions F2
 Amb l'API i la base de dades actives:
@@ -66,3 +67,29 @@ Límits compartits per procés de 300 peticions/10 s i 20 logins/30 s, HTTP 429 
 
 ## Verificació final F4
 Al commit `56c13b9`, Kali: npm audit 0 vulnerabilitats detectades, Vite 8.4.4 build correcte, reinici PostgreSQL i persistència verificada, HMAC/HTTP TDD/F2/F3 correctes, Maven 12/12. Vegeu `evidencies/f4-validacio-2026-12-21.md`. PR #42 i #43 encara pendents de revisió/integració.
+
+
+## Arquitectura i configuració reproduïble
+React (port 5173 en desenvolupament) → API Spring Boot/JDBC (localhost:3001) → PostgreSQL (localhost:5433 al host, 5432 al contenidor). L'API separa les connexions de negoci i auditoria; els fitxers resideixen a storage/ privat. La lògica principal i les consultes són al controlador Api.java; Rules, DocumentIntegrity i RequestBudget aïllen controls específics. No és una separació completa en capes de servei i repositori.
+
+En un clon net, Docker inicialitza taskflow_app i taskflow_audit i els rols amb database/01-init.sh i database/schema/*.sql. El backend crea els comptes ficticis inicials si no existeixen. Conservar .env (inclosa la clau HMAC), el volum pgdata i storage/ en reinicis. No executar docker compose down -v. Els passos de preparació i desenvolupament s'han exercitat a Kali; el clon net independent i el paquet final encara s'han de validar a F5.
+
+## Regressió i persistència
+Amb dades exclusivament fictícies, backend iniciat i des de l'arrel:
+```bash
+git rev-parse --short HEAD
+set -a; source .env; set +a
+python3 scripts/proves-tdd-hmac.py
+python3 scripts/proves-tdd-http.py
+python3 scripts/proves-f2.py
+python3 scripts/proves-f3.py
+mvn -B -f backend/pom.xml test
+```
+Per a TF-24, seguir [proves de persistència](docs/proves-persistencia-f4.md): executar la fase prepara una vegada, aturar backend, reiniciar PostgreSQL sense eliminar el volum, esperar pg_isready, arrancar backend i executar verifica sobre la mateixa fixture. RS05 es prova separat amb backend acabat d'arrancar: python3 scripts/proves-rs05.py. Les proves creen recursos ficticis; no executar contra dades reals.
+
+## Documentació i lliurament
+- [Abast i requisits](docs/abast-mvp.md), [DFD](docs/dfd/fluxos-dfd.md), [model de dades](docs/model-dades.md), [API REST](docs/api-contract.md).
+- [Traçabilitat](docs/tracabilitat.md), [TDD F2](docs/tdd-f2.md), [TDD F4](docs/tdd-f4.md), [revisió MVP](docs/revisio-mvp-f4.md).
+- [Riscos i limitacions](docs/riscos-pendents.md), [ús d'IA](docs/us-ia.md), [matriu d'avaluació](docs/rubrica-aa12.md), [estat](ESTAT_PROJECTE.md).
+- [Evidència F4](evidencies/f4-validacio-2026-12-21.md): captures observades i registre textual; captures F4 originals pendents d'incorporar després de revisió/autorització.
+- F5: branca release després d'integrar F4, build frontend/backend a build/, reproducció en una altra màquina Linux, etiqueta i publicació v1.0.0-aa1.2. F6: lliurament campus abans del 04/01/2027 23:59. No s'ha publicat encara.
