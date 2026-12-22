@@ -60,3 +60,33 @@ Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero 
 - Entrada real: sis captures de Gisela sense text addicional, commit `a372d8b`.
 - Resultats observats: Green HMAC, HTTP TDD inicial, F2 i F3 completades, Maven 8/8. ChatGPT documenta els resultats i prepara la PR per revisió humana. Les captures noves no s'adjunten al repositori en aquest canvi.
 - Revisió del diff i exclusions de secrets; no és auditoria exhaustiva de l'historial. No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: TF-23/24
+
+- Prompt literal: «vamos» (continuació després de validar refactor i regressions).
+- ChatGPT contrasta R01–R07 amb develop i candidata F4, prepara correcció de la descàrrega React i prova de persistència en dues fases. Sintaxi Python i comprovació aïllada Node amb simulacions correctes; execució real a Kali pendent. RS05 es registra com a mancança no verificada. No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: persistència i preparació UI
+
+- Entrada real: tres captures de Gisela (sense prompt textual addicional) de prepara i verifica a `811bed3`. Les dues fases han passat; captura del reinici encara pendent.
+- ChatGPT registra el resultat i prepara l'alteració/restauració exclusiva de la fixture per comprovar el missatge React. Sintaxi Python correcta, execució real pendent. No es publica cap captura nova ni es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: UI observada i RS05
+
+- Entrada real: tres captures de Gisela sense text addicional; descàrrega original 47 bytes, missatge d'integritat i descàrrega posterior 47 bytes. Build/audit no aportats.
+- ChatGPT implementa limitació local compartida i proposa llindars 300/10 s i 20/30 s; limita l'abast al laboratori. Harness JDK 21 i sintaxi Python correctes, proves HTTP/Maven pendents de Kali. No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: RS05 observat
+
+- Entrada real: dues captures de Gisela sense text addicional; 429 amb Retry-After 30 s i recuperació, Maven 12/12. SHA no visible a les captures.
+- ChatGPT registra el resultat i indica repetir regressions, build i persistència amb evidència del reinici; no s'afirma saturació general HTTP. No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: verificació final TF-23/24
+
+- Entrada real: vuit captures de Gisela, sense text addicional. `56c13b9`: npm audit/build, reinici PostgreSQL, persistència, HMAC, TDD HTTP, regressions F2/F3 i Maven 12/12 correctes.
+- ChatGPT registra evidències textuals i prepara PR #43 per revisió; no publica captures noves ni modifica `docs/decisions.md`. La reproducció independent es manté pendent.

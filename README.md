@@ -57,4 +57,12 @@ En una base de laboratori existent, amb PostgreSQL actiu, executar `bash scripts
 Vegeu `docs/proves-f3.md`. Amb entorn de laboratori i backend actiu: `set -a; source .env; set +a; python3 scripts/proves-f3.py`. El script utilitza Docker Compose per comprovar les metadades i l'auditoria amb l'administrador SQL local, no amb un usuari de negoci. No inclou secrets a les sortides. Les proves creen dades fictícies. Proposta de control F4 a `docs/proposta-criptografia-f4.md`, confirmada per l'equip abans de preparar la implementació.
 
 ## Control criptogràfic F4 (validat a Kali; revisió pendent)
-Les noves pujades calculen HMAC-SHA-256 dels bytes amb Java JCA. La clau de 32 bytes en hexadecimal es genera amb `scripts/setup-env.sh` i roman a `.env` local; no es mostra ni es versiona. El backend comprova l'etiqueta abans de retornar els bytes. No és xifrat ni autentica metadades; si es perd o canvia la clau, les etiquetes existents deixen de validar-se. No cal reinicialitzar la base. Proves: `python3 scripts/proves-tdd-hmac.py` amb `.env` carregat i `mvn -B -f backend/pom.xml test`. Vegeu `docs/tdd-f4.md`: Red `ded1f9d`, Green `3ca44a8`, refactor i regressions `a372d8b`, vuit proves Maven correctes. Revisió independent i persistència pendents.
+Les noves pujades calculen HMAC-SHA-256 dels bytes amb Java JCA. La clau de 32 bytes en hexadecimal es genera amb `scripts/setup-env.sh` i roman a `.env` local; no es mostra ni es versiona. El backend comprova l'etiqueta abans de retornar els bytes. No és xifrat ni autentica metadades; si es perd o canvia la clau, les etiquetes existents deixen de validar-se. No cal reinicialitzar la base. Proves: `python3 scripts/proves-tdd-hmac.py` amb `.env` carregat i `mvn -B -f backend/pom.xml test`. Vegeu `docs/tdd-f4.md`: Red `ded1f9d`, Green `3ca44a8`, refactor i regressions `a372d8b`, vuit proves Maven correctes. Persistència verificada a `56c13b9` després de reiniciar PostgreSQL; revisió independent pendent.
+
+
+## Disponibilitat local (RS05)
+Límits compartits per procés de 300 peticions/10 s i 20 logins/30 s, HTTP 429 amb Retry-After. Són per a laboratori local, no protecció distribuïda, contra DDoS ni per usuari. Vegeu `docs/proves-rs05.md`: login HTTP 429 i recuperació, Maven 12/12 observats a Kali el 21/12/2026; regressió final `56c13b9` correcta.
+
+
+## Verificació final F4
+Al commit `56c13b9`, Kali: npm audit 0 vulnerabilitats detectades, Vite 8.4.4 build correcte, reinici PostgreSQL i persistència verificada, HMAC/HTTP TDD/F2/F3 correctes, Maven 12/12. Vegeu `evidencies/f4-validacio-2026-12-21.md`. PR #42 i #43 encara pendents de revisió/integració.

@@ -23,6 +23,7 @@ public class Api {
  private final JdbcTemplate db,audit;
  private final Path storage;
  private final DocumentIntegrity integrity;
+ private final RequestBudget loginBudget=new RequestBudget(20,30);
  private static final long MAX_FILE_BYTES=5L*1024*1024;
  private static final int MAX_FILES_PER_TASK=10;
  private final BCryptPasswordEncoder passwords=new BCryptPasswordEncoder(12);
@@ -64,7 +65,9 @@ public class Api {
    db.update("INSERT INTO accounts(username,password_hash,role) VALUES(?,?,?) ON CONFLICT(username) DO NOTHING",pair[0],passwords.encode(pw),pair[1]);
  };}
  @GetMapping("/session") public Map<String,Object> session(HttpServletRequest r){var result=new LinkedHashMap<String,Object>();try{result.put("user",actor(r));}catch(ResponseStatusException x){if(x.getStatusCode().value()!=401)throw x;result.put("user",null);}result.put("csrf",csrf(r.getSession()));return result;}
- @PostMapping("/login") public Actor login(@RequestBody Map<String,Object> b,HttpServletRequest r){
+ @PostMapping("/login") public Actor login(@RequestBody Map<String,Object> b,HttpServletRequest r,HttpServletResponse response){
+  long retry=loginBudget.acquire();
+  if(retry>0){response.setHeader("Retry-After",Long.toString(retry));response.setHeader("Cache-Control","no-store");throw new ResponseStatusException(HttpStatusCode.valueOf(429));}
   guard(r);String user=text(b,"username",80); if(!(b.get("password") instanceof String pw)||pw.isEmpty()||pw.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72)throw bad();
   var rows=db.queryForList("SELECT id,username,password_hash,role,active FROM accounts WHERE username=?",user);
   if(rows.isEmpty()||!Boolean.TRUE.equals(rows.getFirst().get("active"))||!passwords.matches(pw,(String)rows.getFirst().get("password_hash"))){
