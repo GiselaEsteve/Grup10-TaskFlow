@@ -22,10 +22,12 @@ import org.springframework.web.multipart.MultipartFile;
 public class Api {
  private final JdbcTemplate db,audit;
  private final Path storage;
+ private final DocumentIntegrity integrity;
  private static final long MAX_FILE_BYTES=5L*1024*1024;
  private static final int MAX_FILES_PER_TASK=10;
  private final BCryptPasswordEncoder passwords=new BCryptPasswordEncoder(12);
- public Api(@Qualifier("appJdbc") JdbcTemplate db,@Qualifier("auditJdbc") JdbcTemplate audit,@Value("${taskflow.files}") String path) throws IOException {
+ public Api(@Qualifier("appJdbc") JdbcTemplate db,@Qualifier("auditJdbc") JdbcTemplate audit,@Value("${taskflow.files}") String path,@Value("${TASKFLOW_HMAC_KEY:}") String key) throws IOException {
+  this.integrity=new DocumentIntegrity(key);
   this.db=db;this.audit=audit;storage=Path.of(path).toAbsolutePath().normalize();Files.createDirectories(storage);
   Files.setPosixFilePermissions(storage,java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
  }
@@ -108,14 +110,21 @@ public class Api {
   Files.createFile(dest,java.nio.file.attribute.PosixFilePermissions.asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")));
   try{
    Files.write(dest,bytes,StandardOpenOption.WRITE);
-   return one("INSERT INTO files(task_id,author_id,original_name,internal_name,size_bytes,media_type,integrity_tag) VALUES(?,?,?,?,?,?,?) RETURNING id,original_name,size_bytes",t,a.id(),name,internal,bytes.length,media,"PENDENT_F4");
+   return one("INSERT INTO files(task_id,author_id,original_name,internal_name,size_bytes,media_type,integrity_tag) VALUES(?,?,?,?,?,?,?) RETURNING id,original_name,size_bytes",t,a.id(),name,internal,bytes.length,media,integrity.tag(bytes));
   }catch(IOException|RuntimeException ex){Files.deleteIfExists(dest);throw ex;}
+ }
+ private byte[] readVerifiedDocument(Path dest,String tag){
+  byte[] bytes;
+  try {
+   if(!Files.isRegularFile(dest,LinkOption.NOFOLLOW_LINKS))throw new ResponseStatusException(HttpStatus.CONFLICT);
+   try(var input=Files.newInputStream(dest,LinkOption.NOFOLLOW_LINKS)) {bytes=input.readNBytes((int)MAX_FILE_BYTES+1);}
+  }catch(IOException ex){throw new ResponseStatusException(HttpStatus.CONFLICT);}
+  if(bytes.length>MAX_FILE_BYTES||!integrity.verifies(bytes,tag))throw new ResponseStatusException(HttpStatus.CONFLICT);
+  return bytes;
  }
  @GetMapping("/files/{f}") public ResponseEntity<byte[]> download(@PathVariable long f,HttpServletRequest r)throws IOException{
   Actor a=actor(r);var data=one("SELECT * FROM files WHERE id=?",f);task(a,number(data,"task_id"));
-  Path dest=filePath((String)data.get("internal_name"));
-  if(!Files.isRegularFile(dest,LinkOption.NOFOLLOW_LINKS)||Files.size(dest)>MAX_FILE_BYTES)throw new ResponseStatusException(HttpStatus.CONFLICT);
-  byte[] bytes=Files.readAllBytes(dest);
+  byte[] bytes=readVerifiedDocument(filePath((String)data.get("internal_name")),(String)data.get("integrity_tag"));
   return ResponseEntity.ok().header("Content-Disposition",ContentDisposition.attachment().filename((String)data.get("original_name")).build().toString()).header("X-Content-Type-Options","nosniff").header("Cache-Control","no-store").contentType(MediaType.APPLICATION_OCTET_STREAM).body(bytes);
  }
  @DeleteMapping("/files/{f}") public void delete(@PathVariable long f,HttpServletRequest r)throws IOException{

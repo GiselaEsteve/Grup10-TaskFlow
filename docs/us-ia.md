@@ -31,3 +31,32 @@ Prompt real: «vale vamos» (continuació després d'integrar F2 i acordar prepa
 Seguiment F3: Gisela aporta captures reals de permisos, API F3, regressió F2/TDD i JUnit, i recorreguts React. L'assistent registra les 16 captures originals i resultats observats. No es declara verificat npm build/audit F3 ni error React sense evidència.
 
 Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero hacer en visual studio code». L'assistent indica com arrencar l'entorn i executar npm audit/build i la prova de fitxer buit. Gisela aporta les captures originals 17 (0 vulnerabilitats detectades, build correcte) i 18 (Dades no vàlides). L'assistent actualitza la documentació i prepara la revisió. No es modifica el registre de decisions humanes.
+
+
+## F4 — 21/12/2026: preparació Red
+
+- Prompt literal: «vale pues vamos» (inici F4).
+- Eina: ChatGPT amb GitHub i entorn Linux de revisió.
+- Proposta: prova HTTP sobre un TXT fictici alterat mantenint la mida; control positiu, restauració i eliminació. HMAC encara no implementat per preservar el cicle TDD.
+- Verificació: sintaxi Python correcta; execució real a Kali pendent. No s'ha modificat `docs/decisions.md`.
+
+
+## F4 — 21/12/2026: Red observat i preparació Green
+
+- Entrada real: captura de Gisela amb el resultat Red del commit `ded1f9d` (sense prompt textual addicional).
+- ChatGPT implementa el control acordat i proposa proves JUnit de vector conegut, bytes alterats, etiqueta/clau errònies i llegat. Conserva la prova HTTP inicial.
+- Verificació aïllada JCA amb JDK 21 correcta; Maven/Java 25 i Green HTTP pendents de Kali. No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: Green observat i refactor
+
+- Entrada real: dues captures de Gisela (sense text addicional). Commit `3ca44a8`, Green HTTP i Maven 8/8 correctes.
+- ChatGPT registra els resultats i separa lectura/verificació de la construcció de resposta HTTP sense canviar la prova. Regressions pendents d'execució a Kali.
+- No es modifica el registre humà de decisions.
+
+
+## F4 — 21/12/2026: regressions després del refactor
+
+- Entrada real: sis captures de Gisela sense text addicional, commit `a372d8b`.
+- Resultats observats: Green HMAC, HTTP TDD inicial, F2 i F3 completades, Maven 8/8. ChatGPT documenta els resultats i prepara la PR per revisió humana. Les captures noves no s'adjunten al repositori en aquest canvi.
+- Revisió del diff i exclusions de secrets; no és auditoria exhaustiva de l'historial. No es modifica el registre humà de decisions.
