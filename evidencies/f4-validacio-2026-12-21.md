@@ -47,3 +47,14 @@ La fase prepara de persistència s'executa una vegada abans del reinici; no es r
 ## Pendents
 
 Revisió independent d'Emma i merge de PR #42 i #43 (aquesta última s'ha de retargetar a develop després de #42), documentació final TF-25, rúbrica TF-26, reproducció i release F5. No s'ha provat saturació general HTTP, recuperació de backup ni desplegament públic HTTPS. Les captures originals no s'han afegit a la branca pública en aquest commit; el registre textual reflecteix les captures observades. No s'ha modificat el registre humà de decisions.
+
+## Annex d'evidències originals — 26/12/2026
+
+Es recuperen les [40 captures originals de les proves F4 i la validació de develop](f4-captures/INDEX_CAPTURES.md), aportades els dies 21 i 22/12. Els bytes de cada imatge coincideixen amb els originals; només se n'han canviat noms i organització. Les incidències inicials s'identifiquen com a tals.
+
+- Segon TDD: [RED ded1f9d](f4-captures/01-tdd/03-red-ded1f9d.webp), [GREEN 3ca44a8](f4-captures/01-tdd/04-green-3ca44a8.webp), [refactor a372d8b](f4-captures/01-tdd/06-refactor-a372d8b.webp).
+- [Preparació](f4-captures/02-persistencia-i-ui/02-persistencia-prepara-final.webp), [reinici de PostgreSQL](f4-captures/03-validacio-final-f4/04-reinici-db.webp) i [persistència final](f4-captures/03-validacio-final-f4/05-persistencia-final.webp).
+- [RS05](f4-captures/03-validacio-final-f4/01-rs05.webp), [npm audit i build](f4-captures/03-validacio-final-f4/03-npm-audit-build.webp) i [resultat JUnit final 12/12](f4-captures/03-validacio-final-f4/10-junit-final.webp).
+- Develop 948fe8b el 22/12: [Maven 12/12](f4-captures/04-develop-22-12/10-junit-resultat-final.webp), [React amb tasca completada](f4-captures/04-develop-22-12/12-mvp-react.webp) i [dues bases](f4-captures/04-develop-22-12/13-dues-bases.webp).
+
+Les PR #42, #43 i #44 van quedar integrades el 22/12. Aquest annex completa les referències de les captures, no és una nova execució ni certifica una reproducció independent. L'evidència dels prompts és al [PDF del registre IA](../docs/registre-us-ia.pdf).
