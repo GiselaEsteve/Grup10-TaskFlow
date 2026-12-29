@@ -98,3 +98,14 @@ Seguiment final de proves F3 (21/12/2026): prompt literal de Gisela «lo quiero 
 - Les captures originals d'IA/historial i de F4 resten pendents de selecció, revisió de secrets i autorització de publicació. No es creen evidències artificials. No es crea ni edita docs/decisions.md.
 
 - Publicació autoritzada de la documentació tècnica i el resum d'IA; s'exclouen captures privades, secrets i l'historial complet.
+
+## Registre dels prompts i metodologia d'IA — 26/12/2026
+
+L'equip ha completat el [registre de l'ús d'IA agèntica](registre-us-ia.pdf) (17 pàgines), amb els vuit prompts originals P01–P08, els objectius, resums de les respostes de la IA, implementació, resultats i validació humana. Inclou vuit captures originals de les converses de ChatGPT, una per àmbit, amb fragments del prompt i de la resposta; no és una exportació íntegra de tot l'historial.
+
+- Planificació i GitHub, disseny i seguretat, bases de dades, TDD, backend, frontend, criptografia i integració/release.
+- [Índex de les 40 captures tècniques de F4](../evidencies/f4-captures/INDEX_CAPTURES.md): originals dels dies 21 i 22/12/2026, recuperats i organitzats sense modificar-ne els bytes.
+- [Evidència RED del segon TDD](../evidencies/f4-captures/01-tdd/03-red-ded1f9d.webp), [GREEN](../evidencies/f4-captures/01-tdd/04-green-3ca44a8.webp) i [refactor](../evidencies/f4-captures/01-tdd/06-refactor-a372d8b.webp). L'enllaç RED complementa l'observació pendent de referència del P04 al PDF.
+- L'equip ha autoritzat la incorporació del PDF i les captures al repositori el 26/12/2026. Es mantenen diferenciats els resums, les evidències observades i les tasques pendents; no s'han executat noves proves ni acreditat la reproducció independent.
+
+TF-25/26: aportació documental pendent de revisió humana a la nova PR; no s'ha creat ni modificat `docs/decisions.md`.
