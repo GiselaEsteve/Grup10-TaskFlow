@@ -33,3 +33,7 @@ Thumbs.db
 storage/
 build/*
 !build/.gitkeep
+!build/taskflow-1.0.0-aa1.2.jar
+!build/frontend.tar.gz
+!build/BUILD_SOURCE.txt
+!build/SHA256SUMS

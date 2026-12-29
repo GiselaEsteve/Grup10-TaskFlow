@@ -1,7 +1,7 @@
-# TaskFlow · AA1.2 — Candidata F4
+# TaskFlow · AA1.2 — Preparació de release F5
 **Equip:** Gisela Esteve i Emma Rosendo · ENTI-UB
 
-TaskFlow és un portal React per gestionar projectes, tasques, comentaris i documents. F1–F3 integrades a `develop` (`acd3b16`); F4 candidata amb HMAC, persistència i limitació local, pendent de revisió i integració. Encara no és la release final.
+TaskFlow és un portal React per gestionar projectes, tasques, comentaris i documents. F1–F4 tècniques i documentació d'IA integrades a `develop` (`85f2e9c`, PR #45). TF-25 tancada; TF-26 pendent del contrast individual i del document de decisions d'autoria humana. La branca `release/1.0.0-aa1.2` parteix d'aquest commit. Encara no és la release final.
 
 ## Entorn
 Kali Linux, Visual Studio Code, Git, Java 25, Maven 3.9.x, Node.js 24, npm, Docker Compose, OpenSSL, Python 3 i curl. Versions del projecte: Spring Boot 4.1.1, React 19.3.0, Vite 8.4.4, PostgreSQL 18.6. Entorn i recorreguts F2 verificats a Kali; vegeu `evidencies/f2-revisio-2026-12-18.md`.
@@ -57,7 +57,7 @@ En una base de laboratori existent, amb PostgreSQL actiu, executar `bash scripts
 ## Proves F3 (execució real a Kali documentada)
 Vegeu `docs/proves-f3.md`. Amb entorn de laboratori i backend actiu: `set -a; source .env; set +a; python3 scripts/proves-f3.py`. El script utilitza Docker Compose per comprovar les metadades i l'auditoria amb l'administrador SQL local, no amb un usuari de negoci. No inclou secrets a les sortides. Les proves creen dades fictícies. Proposta de control F4 a `docs/proposta-criptografia-f4.md`, confirmada per l'equip abans de preparar la implementació.
 
-## Control criptogràfic F4 (validat a Kali; revisió pendent)
+## Control criptogràfic F4 (validat a Kali)
 Les noves pujades calculen HMAC-SHA-256 dels bytes amb Java JCA. La clau de 32 bytes en hexadecimal es genera amb `scripts/setup-env.sh` i roman a `.env` local; no es mostra ni es versiona. El backend comprova l'etiqueta abans de retornar els bytes. No és xifrat ni autentica metadades; si es perd o canvia la clau, les etiquetes existents deixen de validar-se. No cal reinicialitzar la base. Proves: `python3 scripts/proves-tdd-hmac.py` amb `.env` carregat i `mvn -B -f backend/pom.xml test`. Vegeu `docs/tdd-f4.md`: Red `ded1f9d`, Green `3ca44a8`, refactor i regressions `a372d8b`, vuit proves Maven correctes. Persistència verificada a `56c13b9` després de reiniciar PostgreSQL; revisió independent pendent.
 
 
@@ -66,7 +66,7 @@ Límits compartits per procés de 300 peticions/10 s i 20 logins/30 s, HTTP 429 
 
 
 ## Verificació final F4
-Al commit `56c13b9`, Kali: npm audit 0 vulnerabilitats detectades, Vite 8.4.4 build correcte, reinici PostgreSQL i persistència verificada, HMAC/HTTP TDD/F2/F3 correctes, Maven 12/12. Vegeu `evidencies/f4-validacio-2026-12-21.md`. PR #42 i #43 encara pendents de revisió/integració.
+Al commit `56c13b9`, Kali: npm audit 0 vulnerabilitats detectades, Vite 8.4.4 build correcte, reinici PostgreSQL i persistència verificada, HMAC/HTTP TDD/F2/F3 correctes, Maven 12/12. Vegeu `evidencies/f4-validacio-2026-12-21.md`. PR #42 i #43 integrades a develop el 22/12; PR #45 aprovada i integrada el 29/12.
 
 
 ## Arquitectura i configuració reproduïble
@@ -91,5 +91,42 @@ Per a TF-24, seguir [proves de persistència](docs/proves-persistencia-f4.md): e
 - [Abast i requisits](docs/abast-mvp.md), [DFD](docs/dfd/fluxos-dfd.md), [model de dades](docs/model-dades.md), [API REST](docs/api-contract.md).
 - [Traçabilitat](docs/tracabilitat.md), [TDD F2](docs/tdd-f2.md), [TDD F4](docs/tdd-f4.md), [revisió MVP](docs/revisio-mvp-f4.md).
 - [Riscos i limitacions](docs/riscos-pendents.md), [ús d'IA](docs/us-ia.md), [matriu d'avaluació](docs/rubrica-aa12.md), [estat](ESTAT_PROJECTE.md).
-- [Evidència F4](evidencies/f4-validacio-2026-12-21.md): captures observades i registre textual; captures F4 originals pendents d'incorporar després de revisió/autorització.
-- F5: branca release després d'integrar F4, build frontend/backend a build/, reproducció en una altra màquina Linux, etiqueta i publicació v1.0.0-aa1.2. F6: lliurament campus abans del 04/01/2027 23:59. No s'ha publicat encara.
+- [Evidència F4](evidencies/f4-validacio-2026-12-21.md): captures observades i registre textual; [captures F4 originals](evidencies/f4-captures/INDEX_CAPTURES.md) incorporades amb la PR #45.
+- F5: branca release creada, build candidata i reproducció independent pendents, després etiqueta i publicació v1.0.0-aa1.2. F6: lliurament campus abans del 04/01/2027 23:59. No s'ha publicat encara.
+
+
+## Construcció i execució de la candidata F5
+
+Amb Java 25, Maven 3.9.x, Node.js 24, npm, Git i eines Bash de Linux, des de l'arrel d'un clon net de la branca release, executar:
+```bash
+bash scripts/build-release.sh
+(cd build && sha256sum -c SHA256SUMS)
+```
+El script requereix un arbre Git net, executa npm ci/audit/build i Maven clean package (inclou proves), comprova el frontend dins del JAR i genera només `build/taskflow-1.0.0-aa1.2.jar`, `build/frontend.tar.gz`, `build/BUILD_SOURCE.txt` i `build/SHA256SUMS`. BUILD_SOURCE identifica el commit font, previ al commit que afegeixi els artefactes. Els hashes comproven els fitxers concrets distribuïts; no es promet compilació idèntica byte a byte. Només s'afegeixen els quatre fitxers indicats; mai .env, storage, logs ni altres sortides.
+
+Per a la verificació independent (TF-28), des d'una altra màquina/VM Linux i un clon net del commit candidat amb artefactes, comprovar els hashes distribuïts i reconstruir sense substituir-los:
+```bash
+git rev-parse HEAD
+(cd build && sha256sum -c SHA256SUMS)
+bash scripts/build-release.sh --verify
+(cd build/reproduccio && sha256sum -c SHA256SUMS)
+```
+La reconstrucció es desa a `build/reproduccio/` (ignorat per Git). Preparar l'entorn i iniciar les bases:
+```bash
+bash scripts/setup-env.sh
+docker compose up -d db
+docker compose exec db pg_isready -U postgres
+```
+Esperar fins a «accepting connections» abans de continuar. En un clon net, verificar amb l'administrador local que `taskflow_app` i `taskflow_audit` existeixen:
+```bash
+docker compose exec db psql -U postgres -d postgres -c "SELECT datname FROM pg_database WHERE datname IN ('taskflow_app','taskflow_audit') ORDER BY datname;"
+```
+Des de l'arrel, executar el JAR distribuït (o el reconstruït a build/reproduccio per contrast, aturant el primer abans):
+```bash
+set -a; source .env; set +a
+export TASKFLOW_FILES="$PWD/storage"
+java -jar build/taskflow-1.0.0-aa1.2.jar
+```
+Obrir http://127.0.0.1:3001, sense servidor Vite, iniciar sessió amb els comptes ficticis i contrastar els recorreguts. Fer les proves HTTP, HMAC, persistència i RS05 dels apartats anteriors. No compartir contrasenyes ni claus. No usar dades reals, ni eliminar volums d'altres projectes. Si la màquina ja té serveis als ports 3001/5433, aturar-los de manera controlada abans d'iniciar el clon.
+
+Evidències [preliminars F5](evidencies/f5-validacio.md): execució real al Kali existent de Gisela sobre `948fe8b`. No substitueix ni la construcció candidata d'Emma ni el clon independent de TF-28. La release i l'etiqueta només es publiquen després de completar TF-26, TF-27 i TF-28.
